@@ -1,2 +1,1 @@
-# Go
-Website Dokumentasi
+Binawidya Mennyapa Warga
