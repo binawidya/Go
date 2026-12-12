@@ -4,1067 +4,823 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>BINAWIDYA — Portal Kecamatan</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
 <style>
   /* ============ RESET & VARIABEL ============ */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --biru: #0b3d91;
-    --biru-terang: #1565c0;
-    --oranye: #f57c00;
-    --oranye-terang: #ff9800;
     --putih: #ffffff;
-    --gelap: #0a0f1e;
-    --gelap-soft: #121a2e;
-    --glass-bg: rgba(255, 255, 255, 0.12);
-    --glass-border: rgba(255, 255, 255, 0.35);
-    --shadow-dark: 0 10px 40px rgba(0, 0, 0, 0.45);
-    --radius: 18px;
-    --font: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+    --emas: #d4af37;
+    --biru-es: #a0c4d8;
+    --gelap: #0a101c;
+    --glass-bg: rgba(20, 30, 50, 0.4);
+    --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --font-judul: 'Cinzel', serif;
+    --font-teks: 'Montserrat', sans-serif;
   }
 
   html, body {
-    height: 100%;
-    width: 100%;
-    overflow: hidden; /* locked viewport */
-    font-family: var(--font);
-    background: var(--putih);
-    color: var(--gelap);
-  }
-
-  /* ============ STAGE (wadah 5 visual) ============ */
-  .stage {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-  }
-
-  /* Setiap visual = satu layar penuh, ditumpuk */
-  .visual {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    padding: clamp(12px, 1.6vw, 28px);
-    gap: clamp(10px, 1.2vw, 20px);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(60px) scale(0.98);
-    transition: opacity 0.7s cubic-bezier(.22,.61,.36,1),
-                transform 0.7s cubic-bezier(.22,.61,.36,1),
-                visibility 0.7s;
-    /* latar putih dengan aksen oranye les pinggir */
-    background:
-      radial-gradient(1200px 600px at 80% -10%, rgba(21,101,192,0.10), transparent 60%),
-      radial-gradient(900px 500px at -10% 110%, rgba(245,124,0,0.10), transparent 60%),
-      var(--putih);
-  }
-
-  .visual.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-  }
-
-  /* Les pinggir oranye tipis di tiap visual */
-  .visual::before {
-    content: "";
-    position: absolute;
-    inset: 6px;
-    border: 2px solid var(--oranye);
-    border-radius: 22px;
-    pointer-events: none;
-    opacity: 0.55;
-  }
-
-  /* ============ HEADER (Visual 1) ============ */
-  .header {
-    display: flex;
-    align-items: center;
-    gap: clamp(12px, 1.6vw, 26px);
-    padding: clamp(8px, 1vw, 16px) clamp(14px, 1.6vw, 24px);
-    background: linear-gradient(90deg, rgba(11,61,145,0.95), rgba(21,101,192,0.85));
-    border-radius: var(--radius);
-    border: 2px solid var(--oranye);
-    box-shadow: var(--shadow-dark);
-    flex: 0 0 auto;
-    z-index: 5;
-  }
-
-  .header .logo {
-    height: clamp(52px, 7vh, 92px);
-    width: auto;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border-radius: 12px;
-    background: var(--putih);
-    border: 2px solid var(--oranye-terang);
-    box-shadow: 0 4px 14px rgba(0,0,0,.35);
-    flex: 0 0 auto;
-  }
-
-  .header .brand {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    height: 100%; width: 100%; overflow: hidden;
+    font-family: var(--font-teks);
+    background-color: var(--gelap);
     color: var(--putih);
-    line-height: 1;
   }
 
-  .header .brand .nama {
-    font-size: clamp(28px, 5.2vh, 64px);
-    font-weight: 800;
-    letter-spacing: clamp(2px, 0.6vw, 8px);
-    text-transform: uppercase;
-    text-shadow: 0 4px 18px rgba(0,0,0,.55);
-    /* acuan tinggi: jika ganti foto nama, tingginya = tinggi baris ini */
-    height: clamp(28px, 5.2vh, 64px);
+  /* ============ BACKGROUND LAYERS ============ */
+  .bg-layer {
+    position: fixed; inset: -20px; background-size: cover; background-position: center;
+    filter: brightness(0.5) blur(4px); z-index: -2; transition: opacity 1s ease;
+  }
+  .bg-video {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover;
+    filter: brightness(0.4) blur(3px); z-index: -2; display: none;
+  }
+  .bg-overlay {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle at center, transparent 0%, rgba(10,16,28,0.9) 100%);
+    z-index: -1; pointer-events: none;
   }
 
-  .header .brand .sub {
-    font-size: clamp(9px, 1.3vh, 14px);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--oranye-terang);
-    font-weight: 600;
-    margin-top: 4px;
+  /* ============ FLASH EFFECT ============ */
+  .flash-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.4) 0%, transparent 70%);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease;
   }
+  .flash-overlay.active { opacity: 1; }
 
-  /* ============ GRID UTAMA (Visual 1) ============ */
-  .grid-main {
-    flex: 1 1 auto;
-    min-height: 0;
+  /* ============ STAGE & VISUAL ============ */
+  .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+  .visual {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; padding: 100px 40px 40px 220px; 
+    opacity: 0; pointer-events: none;
+    transform: translateY(30px) scale(0.99);
+    transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .visual.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+  /* ============ HEADER ============ */
+  .top-header {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 20px 40px; z-index: 50; pointer-events: none;
+  }
+  .logo-area { display: flex; align-items: center; gap: 15px; pointer-events: auto; }
+  .logo-area img { height: 45px; width: auto; filter: drop-shadow(0 0 8px rgba(255,255,255,0.2)); }
+  .logo-text h1 { font-family: var(--font-judul); font-size: clamp(20px, 2.5vw, 32px); letter-spacing: 5px; line-height: 1; }
+  .logo-text p { font-size: 9px; letter-spacing: 6px; color: var(--emas); margin-top: 4px; text-transform: uppercase; }
+
+  .social-links { display: flex; gap: 14px; pointer-events: auto; align-items: center; }
+  .social-links a {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 6px; background: rgba(255,255,255,0.06); transition: all 0.3s;
+  }
+  .social-links a:hover { background: rgba(212,175,55,0.22); box-shadow: 0 0 12px rgba(212,175,55,0.55); transform: translateY(-2px); }
+  .social-links a img { height: 18px; width: 18px; object-fit: contain; opacity: 0.85; }
+  .social-links a:hover img { opacity: 1; }
+
+  /* ============ SIDEBAR KIRI ============ */
+  .left-sidebar {
+    position: fixed; left: 30px; top: 50%; transform: translateY(-50%);
+    z-index: 100; display: flex; flex-direction: column; gap: 20px; height: auto;
+  }
+  .nav-column { display: flex; flex-direction: column; width: 150px; }
+  .nav-title { font-family: var(--font-judul); font-size: 12px; color: var(--emas); letter-spacing: 2px; margin-bottom: 25px; }
+  .nav-container { display: flex; flex-direction: column; gap: 25px; position: relative; padding-left: 15px; }
+  .nav-container::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.1); }
+  .nav-item {
+    display: flex; align-items: center; background: none; border: none; outline: none;
+    color: rgba(255,255,255,0.4); font-family: var(--font-teks); font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; transition: all 0.4s; text-align: left; position: relative; cursor: pointer;
+  }
+  .nav-item::before {
+    content: ''; position: absolute; left: -18px; top: 50%; transform: translateY(-50%);
+    width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.4s;
+  }
+  .nav-item:hover, .nav-item.active { color: var(--putih); text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+  .nav-item.active::before { background: var(--emas); box-shadow: 0 0 15px var(--emas); width: 8px; height: 8px; left: -19px; }
+
+  /* ============ VISUAL 1: LAYOUT BARU (FULL WIDTH) ============ */
+  .v-home { justify-content: flex-start; padding-top: 100px; }
+  
+  .home-grid {
     display: grid;
-    grid-template-columns: minmax(280px, 340px) 1fr;
-    gap: clamp(10px, 1.2vw, 20px);
-  }
-
-  .kolom-kiri {
-    display: grid;
-    grid-template-rows: 1.15fr 0.85fr;
-    gap: clamp(10px, 1.2vw, 18px);
+    grid-template-columns: 1fr 1.6fr;
+    gap: 24px;
+    flex: 1;
     min-height: 0;
+    width: 100%;
   }
 
-  /* Kartu glass generik */
-  .card {
-    position: relative;
-    background: var(--glass-bg);
-    border: 1.5px solid var(--glass-border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-dark);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    padding: clamp(10px, 1.2vw, 18px);
+  /* --- KIRI: PROFIL CAMAT MEMANJANG --- */
+  .camat-panel {
+    display: flex; flex-direction: column; 
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    border-radius: 16px; box-shadow: var(--glass-shadow);
+    padding: 30px 20px;
+    height: 100%;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.4s ease;
+  }
+  .camat-panel:hover {
+    border-color: rgba(212,175,55,0.3);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 20px rgba(212,175,55,0.1);
+  }
+  
+  .camat-foto-wrapper {
+    width: 100%;
     display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .camat-foto-wrapper img {
+    width: 140px; height: 140px;
+    border-radius: 50%; object-fit: cover;
+    border: 4px solid var(--emas);
+    box-shadow: 0 0 25px rgba(212,175,55,0.4);
+    transition: transform 0.4s ease;
+  }
+  .camat-panel:hover .camat-foto-wrapper img {
+    transform: scale(1.05);
   }
 
-  .card .card-title {
-    font-size: clamp(12px, 1.4vh, 15px);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--biru);
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 0 auto;
+  .camat-info {
+    text-align: center;
+    display: flex; flex-direction: column; gap: 10px;
+    flex: 1;
+  }
+  .camat-info h4 {
+    font-family: var(--font-judul); font-size: 20px; line-height: 1.3;
+    color: var(--putih); letter-spacing: 1px;
+  }
+  .camat-info .jabatan {
+    font-size: 11px; color: var(--emas); font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .camat-info .deskripsi {
+    font-size: 12px; color: #ccc; line-height: 1.6; margin-top: 10px;
+    text-align: justify;
   }
 
-  .card .card-title::before {
-    content: "";
-    width: 6px;
-    height: 18px;
-    border-radius: 4px;
-    background: linear-gradient(var(--oranye), var(--oranye-terang));
-  }
-
-  /* Profil Camat */
-  .profil {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-height: 0;
-    flex: 1 1 auto;
-  }
-
-  .profil .foto-wrap {
-    flex: 0 0 auto;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .profil .foto {
-    width: clamp(64px, 9vh, 96px);
-    height: clamp(64px, 9vh, 96px);
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--oranye);
-    box-shadow: 0 6px 18px rgba(0,0,0,.4);
-    background: #ddd;
-    flex: 0 0 auto;
-  }
-
-  .profil .nama-camat {
-    font-size: clamp(13px, 1.7vh, 18px);
-    font-weight: 800;
-    color: var(--gelap);
-    line-height: 1.2;
-  }
-
-  .profil .jabatan {
-    font-size: clamp(10px, 1.3vh, 13px);
-    color: var(--biru-terang);
-    font-weight: 600;
-  }
-
-  .profil .deskripsi {
-    font-size: clamp(10px, 1.3vh, 13px);
-    line-height: 1.5;
-    color: #2a3550;
-    overflow: auto;
-    padding-right: 4px;
+  /* --- KANAN: PETA & KELURAHAN --- */
+  .right-content {
+    display: flex; flex-direction: column; gap: 20px; height: 100%; min-height: 0;
   }
 
   /* Peta */
-  .peta-wrap {
-    flex: 1 1 auto;
-    min-height: 0;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 2px solid var(--oranye-terang);
-    box-shadow: inset 0 0 0 3px rgba(255,255,255,.5);
+  .map-container {
+    flex: 1.2;
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    border-radius: 16px; overflow: hidden; box-shadow: var(--glass-shadow);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .map-container iframe { width: 100%; height: 100%; border: none; filter: grayscale(0.4) contrast(1.15); display: block; }
+  .map-container img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Kelurahan */
+  .kelurahan-section { 
+    flex: 0.8;
+    display: flex; flex-direction: column;
+  }
+  .kelurahan-section .info-tabs { 
+    display: flex; border-bottom: 1px solid rgba(255,255,255,0.1); 
+    padding-bottom: 8px; margin-bottom: 12px; 
+  }
+  .kelurahan-section .info-tabs span { 
+    font-size: 12px; font-weight: 600; color: var(--emas); letter-spacing: 2px; 
+  }
+  
+  .kelurahan-grid { 
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; 
+    flex: 1; overflow-y: auto; align-content: start; padding-bottom: 5px;
+  }
+  /* Kustom Scrollbar untuk kelurahan */
+  .kelurahan-grid::-webkit-scrollbar { width: 4px; }
+  .kelurahan-grid::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+
+  .kel-card {
+    background: var(--glass-bg); backdrop-filter: blur(10px);
+    border-radius: 10px; padding: 8px; cursor: pointer; transition: all 0.3s; text-decoration: none;
+    display: flex; flex-direction: column; gap: 6px; box-shadow: var(--glass-shadow); overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .kel-card:hover { 
+    background: rgba(255,255,255,0.12); 
+    transform: translateY(-3px); 
+    border-color: rgba(212,175,55,0.3);
+  }
+  .kel-card img { width: 100%; height: 50px; object-fit: cover; border-radius: 6px; }
+  .kel-card .kel-name { 
+    font-size: 10px; font-weight: 600; letter-spacing: 0.5px; color: var(--putih); 
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
   }
 
-  .peta-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  /* ============ VISUAL 2-5 ============ */
+  .v-generic { justify-content: center; align-items: center; }
+  .glass-panel {
+    background: var(--glass-bg); backdrop-filter: blur(25px) saturate(150%);
+    border-radius: 20px; box-shadow: var(--glass-shadow);
+    padding: 30px; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden;
   }
+  .panel-title { font-family: var(--font-judul); font-size: 24px; color: var(--emas); margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; letter-spacing: 1.5px; }
 
-  /* ============ KOLOM KANAN ============ */
-  .kolom-kanan {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    gap: clamp(10px, 1.2vw, 18px);
-    min-height: 0;
+  /* Pegawai */
+  .pegawai-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+  .pegawai-main { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+  .pegawai-main img { max-height: 55vh; object-fit: contain; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.9)); z-index: 2; transition: transform 0.5s, opacity 0.4s; }
+  .pegawai-desc { position: absolute; bottom: 0; left: 0; z-index: 3; background: linear-gradient(to top, rgba(10,16,28,0.9), transparent); width: 100%; padding: 20px; border-radius: 0 0 12px 12px; }
+  .pegawai-desc h2 { font-family: var(--font-judul); font-size: 30px; margin-bottom: 5px; }
+  .pegawai-desc h3 { font-size: 12px; color: var(--emas); letter-spacing: 2px; margin-bottom: 8px; }
+  .pegawai-desc p { font-size: 11px; color: #ccc; max-width: 400px; line-height: 1.5; }
+
+  .pegawai-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; }
+  .pegawai-list::-webkit-scrollbar { width: 4px; }
+  .pegawai-list::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+  .pegawai-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: rgba(255,255,255,0.03); border-radius: 8px; cursor: pointer; transition: all 0.3s; }
+  .pegawai-item:hover, .pegawai-item.active { background: rgba(255,255,255,0.1); transform: translateX(3px); }
+  .pegawai-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+  .pegawai-item .info h4 { font-size: 13px; }
+  .pegawai-item .info p { font-size: 10px; color: var(--emas); }
+
+  /* Informasi */
+  .info-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px; flex: 1; overflow-y: auto; padding-right: 5px; align-content: start;
   }
-
-  /* Slider Informasi */
-  .slider {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    border-radius: var(--radius);
-    overflow: hidden;
-    border: 2px solid var(--biru);
-    box-shadow: var(--shadow-dark);
-    background: var(--gelap);
+  .info-grid::-webkit-scrollbar { width: 4px; }
+  .info-grid::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+  .info-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px; transition: all 0.3s;
   }
+  .info-card:hover { background: rgba(255,255,255,0.08); border-color: rgba(212,175,55,0.35); transform: translateY(-3px); }
+  .info-card h3 { font-family: var(--font-judul); font-size: 16px; color: var(--emas); line-height: 1.3; }
+  .info-card p { font-size: 12px; color: #ccc; line-height: 1.6; }
+  .info-card img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; }
 
-  .slide {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transform: scale(1.06);
-    transition: opacity 0.9s ease, transform 0.9s ease;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-  }
+  /* Galeri */
+  .galeri-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; overflow-y: auto; padding-right: 5px; align-content: start;}
+  .galeri-grid::-webkit-scrollbar { width: 4px; }
+  .galeri-grid::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+  .galeri-item { position: relative; border-radius: 10px; overflow: hidden; cursor: pointer; min-height: 140px; }
+  .galeri-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+  .galeri-item:hover img { transform: scale(1.1); }
+  .galeri-item .overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); padding: 15px; display: flex; flex-direction: column; justify-content: flex-end; opacity: 0; transition: 0.4s; }
+  .galeri-item:hover .overlay { opacity: 1; }
+  .galeri-item .overlay h4 { font-family: var(--font-judul); color: var(--emas); font-size: 14px; }
 
-  .slide.active {
-    opacity: 1;
-    transform: scale(1);
-  }
+  /* Kinerja */
+  .kinerja-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; flex: 1; overflow: hidden; }
+  .chart-area { display: flex; flex-direction: column; gap: 12px; justify-content: center; overflow-y: auto; padding-right: 5px; }
+  .chart-area::-webkit-scrollbar { width: 4px; }
+  .chart-area::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+  .bar-group { display: flex; flex-direction: column; gap: 6px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 11px; }
+  .bar-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; display: flex; overflow: hidden; }
+  .bar-fill-walikota { background: #ff4d4f; height: 100%; }
+  .bar-fill-camat { background: #1890ff; height: 100%; }
+  .bar-fill-harian { background: #52c41a; height: 100%; }
 
-  .slide img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  .rank-area { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 5px; }
+  .rank-area::-webkit-scrollbar { width: 4px; }
+  .rank-area::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+  .rank-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+  .rank-item .num { font-family: var(--font-judul); font-size: 20px; color: var(--emas); width: 25px; }
+  .rank-item .score { margin-left: auto; font-size: 16px; font-weight: 700; color: var(--emas); }
 
-  .slide .overlay {
-    position: relative;
-    z-index: 2;
-    padding: clamp(14px, 2vw, 32px);
-    background: linear-gradient(to top, rgba(10,15,30,0.92) 0%, rgba(10,15,30,0.55) 45%, transparent 100%);
-    color: var(--putih);
-  }
+  /* Profil */
+  .profil-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; overflow-y: auto; padding-right: 5px;}
+  .profil-layout::-webkit-scrollbar { width: 4px; }
+  .profil-layout::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+  .artikel-sejarah { font-size: 12px; line-height: 1.6; color: #ccc; column-count: 2; column-gap: 15px; }
+  .artikel-sejarah h2 { font-family: var(--font-judul); font-size: 20px; color: var(--emas); column-span: all; margin-bottom: 10px; }
+  .artikel-sejarah p { margin-bottom: 12px; }
+  .artikel-sejarah p:first-of-type::first-letter { font-size: 35px; font-family: var(--font-judul); float: left; padding-right: 6px; color: var(--emas); }
 
-  .slide .tag {
-    display: inline-block;
-    font-size: clamp(9px, 1.1vh, 12px);
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    background: var(--oranye);
-    color: var(--putih);
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 10px;
-  }
-
-  .slide .judul {
-    font-size: clamp(16px, 2.6vh, 30px);
-    font-weight: 800;
-    line-height: 1.15;
-    text-shadow: 0 3px 14px rgba(0,0,0,.6);
-  }
-
-  .slide .isi {
-    font-size: clamp(11px, 1.4vh, 15px);
-    margin-top: 6px;
-    color: #d9e2f5;
-    max-width: 70ch;
-  }
-
-  /* Titik navigasi slider */
-  .slider-dots {
-    position: absolute;
-    bottom: 14px;
-    right: 16px;
-    z-index: 3;
-    display: flex;
-    gap: 6px;
-  }
-
-  .slider-dots span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.45);
-    cursor: pointer;
-    transition: all .3s;
-  }
-
-  .slider-dots span.active {
-    background: var(--oranye);
-    width: 22px;
-    border-radius: 999px;
-  }
-
-  /* ============ 5 BOX KELURAHAN ============ */
-  .kelurahan-row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: clamp(8px, 1vw, 16px);
-    flex: 0 0 auto;
-    height: clamp(110px, 15vh, 170px);
-  }
-
-  .kel {
-    position: relative;
-    display: block;
-    text-decoration: none;
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--glass-bg);
-    border: 1.5px solid var(--oranye);
-    box-shadow: var(--shadow-dark);
-    backdrop-filter: blur(10px) saturate(150%);
-    -webkit-backdrop-filter: blur(10px) saturate(150%);
-    transition: transform .35s ease, box-shadow .35s ease, border-color .35s;
-  }
-
-  .kel:hover {
-    transform: translateY(-6px) scale(1.03);
-    box-shadow: 0 18px 50px rgba(0,0,0,.55);
-    border-color: var(--oranye-terang);
-  }
-
-  .kel img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: .85;
-    transition: transform .5s ease, opacity .35s;
-  }
-
-  .kel:hover img {
-    transform: scale(1.1);
-    opacity: 1;
-  }
-
-  .kel .kel-label {
-    position: absolute;
-    inset: auto 0 0 0;
-    padding: 10px 12px;
-    background: linear-gradient(to top, rgba(10,15,30,0.92), rgba(10,15,30,0.0));
-    color: var(--putih);
-    font-size: clamp(10px, 1.3vh, 14px);
-    font-weight: 800;
-    letter-spacing: .5px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.7);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .kel .kel-label::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--oranye);
-    box-shadow: 0 0 10px var(--oranye);
-    flex: 0 0 auto;
-  }
-
-  .kel .kel-tag {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    background: rgba(11,61,145,.85);
-    color: #fff;
-    padding: 3px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.3);
-  }
-
-  /* ============ VISUAL 2-5 (PLACEHOLDER) ============ */
-  .placeholder-page {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 14px;
-    padding: 20px;
-  }
-
-  .placeholder-page .num {
-    font-size: clamp(48px, 12vh, 160px);
-    font-weight: 900;
-    line-height: 1;
-    background: linear-gradient(135deg, var(--biru), var(--oranye));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    opacity: .9;
-  }
-
-  .placeholder-page h2 {
-    font-size: clamp(18px, 3vh, 34px);
-    color: var(--gelap);
-    letter-spacing: 1px;
-  }
-
-  .placeholder-page p {
-    font-size: clamp(11px, 1.4vh, 15px);
-    color: #5a6785;
-    max-width: 60ch;
-  }
-
-  .placeholder-page .badge {
-    font-size: clamp(10px, 1.2vh, 13px);
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--oranye);
-    border: 1.5px dashed var(--oranye);
-    padding: 8px 18px;
-    border-radius: 999px;
-    background: rgba(245,124,0,.06);
-  }
-
-  /* ============ FOOTER (Visual 5) ============ */
-  .footer {
-    flex: 0 0 auto;
-    margin-top: 18px;
-    padding: clamp(14px, 1.6vw, 24px) clamp(16px, 2vw, 32px);
-    background: linear-gradient(135deg, var(--gelap) 0%, var(--gelap-soft) 100%);
-    border: 2px solid var(--oranye);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-dark);
-    color: var(--putih);
-    display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
-    gap: clamp(14px, 2vw, 32px);
-    align-items: start;
-  }
-
-  .footer h4 {
-    font-size: clamp(11px, 1.3vh, 14px);
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--oranye-terang);
-    margin-bottom: 10px;
-    font-weight: 800;
-  }
-
-  .footer p, .footer a {
-    font-size: clamp(10px, 1.25vh, 13px);
-    line-height: 1.6;
-    color: #c9d3e6;
-    text-decoration: none;
-  }
-
-  .footer a:hover { color: var(--oranye-terang); }
-
-  .footer .medsos {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .footer .medsos a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .footer .medsos a::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--oranye);
-    box-shadow: 0 0 8px var(--oranye);
-  }
-
-  .footer .copyright {
-    grid-column: 1 / -1;
-    border-top: 1px solid rgba(255,255,255,.15);
-    padding-top: 12px;
-    margin-top: 4px;
-    font-size: clamp(9px, 1.15vh, 12px);
-    color: #8fa0c0;
-    text-align: center;
-    letter-spacing: .5px;
-  }
-
-  /* ============ DOT INDICATOR (KANAN) ============ */
-  .dots-nav {
-    position: fixed;
-    right: clamp(14px, 1.8vw, 30px);
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 14px 10px;
-    background: rgba(255,255,255,0.55);
-    border: 1.5px solid var(--oranye);
-    border-radius: 999px;
-    backdrop-filter: blur(12px);
-    box-shadow: var(--shadow-dark);
-  }
-
-  .dots-nav button {
-    position: relative;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(11,61,145,.25);
-    cursor: pointer;
-    transition: all .35s ease;
-    padding: 0;
-  }
-
-  .dots-nav button:hover { background: var(--oranye-terang); transform: scale(1.25); }
-
-  .dots-nav button.active {
-    background: var(--oranye);
-    box-shadow: 0 0 0 4px rgba(245,124,0,0.25), 0 0 14px rgba(245,124,0,.7);
-    height: 28px;
-    border-radius: 999px;
-  }
-
-  .dots-nav button .tip {
-    position: absolute;
-    right: calc(100% + 10px);
-    top: 50%;
-    transform: translateY(-50%) translateX(6px);
-    white-space: nowrap;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--gelap);
-    background: var(--putih);
-    border: 1px solid var(--oranye);
-    padding: 4px 10px;
-    border-radius: 8px;
-    opacity: 0;
-    pointer-events: none;
-    transition: all .3s;
-  }
-
-  .dots-nav button:hover .tip { opacity: 1; transform: translateY(-50%) translateX(0); }
-
-  /* ============ SCROLL HINT ============ */
-  .scroll-hint {
-    position: fixed;
-    bottom: clamp(14px, 1.8vw, 26px);
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 90;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    color: var(--biru);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    opacity: .85;
-    pointer-events: none;
-    transition: opacity .4s;
-  }
-
-  .scroll-hint .arrow {
-    width: 18px;
-    height: 18px;
-    border-right: 2.5px solid var(--oranye);
-    border-bottom: 2.5px solid var(--oranye);
-    transform: rotate(45deg);
-    animation: bob 1.6s infinite;
-  }
-
-  @keyframes bob {
-    0%,100% { transform: translateY(0) rotate(45deg); opacity: 1; }
-    50% { transform: translateY(6px) rotate(45deg); opacity: .5; }
-  }
-
-  .scroll-hint.hide { opacity: 0; }
+  .org-tree { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .org-box { background: rgba(255,255,255,0.05); padding: 6px 14px; font-size: 10px; border-radius: 6px; text-align: center; }
+  .org-box.camat { background: var(--emas); color: var(--gelap); font-weight: bold; }
 
   /* ============ RESPONSIVE ============ */
+  @media (max-width: 1200px) {
+    .kelurahan-grid { grid-template-columns: repeat(4, 1fr); }
+  }
   @media (max-width: 1100px) {
-    .grid-main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-    .kolom-kiri { grid-template-rows: auto auto; }
-    .kelurahan-row { height: clamp(90px, 13vh, 140px); }
-    .footer { grid-template-columns: 1fr 1fr; }
+    .left-sidebar { display: none; }
+    .visual { padding: 80px 20px 20px 20px; }
+    .home-grid { grid-template-columns: 1fr; overflow-y: auto; } 
+    .home-grid::-webkit-scrollbar { width: 4px; }
+    .home-grid::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
+    .pegawai-layout, .kinerja-layout, .profil-layout { grid-template-columns: 1fr; }
+    .galeri-grid { grid-template-columns: repeat(2, 1fr); }
+    .kelurahan-grid { grid-template-columns: repeat(3, 1fr); }
   }
-
   @media (max-width: 760px) {
-    .visual { padding: 10px; gap: 8px; }
-    .header { gap: 10px; padding: 8px 12px; }
-    .kelurahan-row {
-      grid-template-columns: repeat(2, 1fr);
-      height: auto;
-      grid-auto-rows: 100px;
-    }
-    .kelurahan-row .kel:last-child { grid-column: 1 / -1; }
-    .footer { grid-template-columns: 1fr; }
-    .dots-nav { right: 8px; padding: 10px 6px; gap: 12px; }
-    .slider-dots { display: none; }
-    .grid-main { gap: 8px; }
-  }
-
-  @media (max-width: 480px) {
-    .header .brand .nama { letter-spacing: 2px; }
-    .kelurahan-row { grid-template-columns: 1fr; grid-auto-rows: 80px; }
-    .kelurahan-row .kel:last-child { grid-column: auto; }
-  }
-
-  /* Kurangi animasi untuk pengguna yang prefer reduced motion */
-  @media (prefers-reduced-motion: reduce) {
-    .visual, .slide, .kel, .dots-nav button { transition: none !important; }
-    .scroll-hint .arrow { animation: none; }
+    .top-header { flex-direction: column; gap: 10px; align-items: flex-start; }
+    .social-links { display: flex; }
+    .artikel-sejarah { column-count: 1; }
+    .kelurahan-grid { grid-template-columns: repeat(2, 1fr); }
+    
+    .info-grid { display: flex; flex-direction: column; gap: 10px; }
+    .info-card { flex-direction: row; align-items: center; padding: 12px; gap: 12px; }
+    .info-card img { width: 80px; height: 80px; flex-shrink: 0; border-radius: 6px; }
+    .info-card h3 { font-size: 14px; }
+    .info-card p { font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   }
 </style>
 </head>
 <body>
 
+<div class="flash-overlay" id="flashEffect"></div>
+<div class="bg-layer" id="bgLayer"></div>
+<video class="bg-video" id="bgVideo" autoplay loop muted playsinline></video>
+<div class="bg-overlay"></div>
+
+<header class="top-header">
+  <div class="logo-area">
+    <img id="dynLogo" src="" alt="Logo" style="display:none;" />
+    <div class="logo-text">
+      <h1 id="dynJudul"></h1>
+      <p id="dynSubJudul"></p>
+    </div>
+  </div>
+  <div class="social-links" id="dynSocial"></div>
+</header>
+
+<nav class="left-sidebar" id="sidebar">
+  <div class="nav-column">
+    <div class="nav-title">MENU UTAMA</div>
+    <div class="nav-container" id="navContainer"></div>
+  </div>
+</nav>
+
 <div class="stage" id="stage">
 
-  <!-- ============ VISUAL 1 ============ -->
-  <section class="visual active" data-index="0">
-    <!-- HEADER -->
-    <header class="header">
-      <img class="logo" src="https://placehold.co/160x160/0b3d91/ffffff?text=LOGO" alt="Logo Binawidya" />
-      <div class="brand">
-        <div class="nama">BINAWIDYA</div>
-        <div class="sub">Portal Kecamatan Binawidya</div>
-      </div>
-    </header>
-
-    <!-- GRID UTAMA -->
-    <div class="grid-main">
-      <!-- KOLOM KIRI -->
-      <div class="kolom-kiri">
-        <!-- Profil Camat -->
-        <div class="card">
-          <div class="card-title">Profil Camat</div>
-          <div class="profil">
-            <div class="foto-wrap">
-              <img class="foto" src="https://placehold.co/200x200/f57c00/ffffff?text=CAMAT" alt="Foto Camat" />
-              <div>
-                <div class="nama-camat">H. Nama Camat, S.Sos., M.Si.</div>
-                <div class="jabatan">Camat Binawidya</div>
-              </div>
-            </div>
-            <div class="deskripsi">
-              Deskripsi singkat camat: memimpin penyelenggaraan pemerintahan, pembangunan,
-              dan pelayanan masyarakat di wilayah Kecamatan Binawidya. Berkomitmen
-              mewujudkan pelayanan publik yang cepat, transparan, dan berorientasi
-              pada kepuasan warga. (Teks placeholder — silakan diganti.)
-            </div>
-          </div>
+  <!-- VISUAL 1: HOME -->
+  <section class="visual active v-home" data-index="0">
+    <div class="home-grid">
+      
+      <!-- KIRI: Profil Camat Memanjang -->
+      <div class="camat-panel">
+        <div class="camat-foto-wrapper">
+          <img id="dynCamatImg" src="" alt="Camat" />
         </div>
-
-        <!-- Peta Wilayah -->
-        <div class="card">
-          <div class="card-title">Peta Wilayah</div>
-          <div class="peta-wrap">
-            <img src="https://placehold.co/800x600/e3e8f0/0b3d91?text=PETA+WILAYAH+BINAWIDYA" alt="Peta Wilayah Binawidya" />
-          </div>
+        <div class="camat-info">
+          <div class="jabatan">CAMAT BINAWIDYA</div>
+          <h4 id="dynCamatNama">Memuat...</h4>
+          <div class="deskripsi" id="dynCamatDesc">Memuat...</div>
         </div>
       </div>
 
-      <!-- KOLOM KANAN -->
-      <div class="kolom-kanan">
-        <!-- Slider Informasi -->
-        <div class="slider" id="slider">
-          <!-- Slide 1 -->
-          <div class="slide active">
-            <img src="https://placehold.co/1600x900/0b3d91/ffffff?text=Informasi+1" alt="Informasi 1" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 1</div>
-              <div class="isi">Ringkasan informasi pertama. (Placeholder — ganti dengan konten asli.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/1565c0/ffffff?text=Informasi+2" alt="Informasi 2" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 2</div>
-              <div class="isi">Ringkasan informasi kedua. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/f57c00/ffffff?text=Informasi+3" alt="Informasi 3" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 3</div>
-              <div class="isi">Ringkasan informasi ketiga. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/ff9800/ffffff?text=Informasi+4" alt="Informasi 4" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 4</div>
-              <div class="isi">Ringkasan informasi keempat. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/0a0f1e/ffffff?text=Informasi+5" alt="Informasi 5" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 5</div>
-              <div class="isi">Ringkasan informasi kelima. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/121a2e/ffffff?text=Informasi+6" alt="Informasi 6" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 6</div>
-              <div class="isi">Ringkasan informasi keenam. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/0b3d91/ffffff?text=Informasi+7" alt="Informasi 7" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 7</div>
-              <div class="isi">Ringkasan informasi ketujuh. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/1565c0/ffffff?text=Informasi+8" alt="Informasi 8" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 8</div>
-              <div class="isi">Ringkasan informasi kedelapan. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/f57c00/ffffff?text=Informasi+9" alt="Informasi 9" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 9</div>
-              <div class="isi">Ringkasan informasi kesembilan. (Placeholder.)</div>
-            </div>
-          </div>
-          <div class="slide">
-            <img src="https://placehold.co/1600x900/ff9800/ffffff?text=Informasi+10" alt="Informasi 10" />
-            <div class="overlay">
-              <span class="tag">Informasi</span>
-              <div class="judul">Judul Informasi 10</div>
-              <div class="isi">Ringkasan informasi kesepuluh. (Placeholder.)</div>
-            </div>
-          </div>
-
-          <div class="slider-dots" id="sliderDots"></div>
-        </div>
-
-        <!-- 5 Box Kelurahan -->
-        <div class="kelurahan-row">
-          <a class="kel" href="#" aria-label="Kelurahan Simpang Baru">
-            <img src="https://placehold.co/400x300/0b3d91/ffffff?text=Simpang+Baru" alt="Simpang Baru" />
-            <span class="kel-tag">Kelurahan</span>
-            <span class="kel-label">Simpang Baru</span>
-          </a>
-          <a class="kel" href="#" aria-label="Kelurahan Binawidya">
-            <img src="https://placehold.co/400x300/1565c0/ffffff?text=Binawidya" alt="Binawidya" />
-            <span class="kel-tag">Kelurahan</span>
-            <span class="kel-label">Binawidya</span>
-          </a>
-          <a class="kel" href="#" aria-label="Kelurahan Delima">
-            <img src="https://placehold.co/400x300/f57c00/ffffff?text=Delima" alt="Delima" />
-            <span class="kel-tag">Kelurahan</span>
-            <span class="kel-label">Delima</span>
-          </a>
-          <a class="kel" href="#" aria-label="Kelurahan Tobekgodang">
-            <img src="https://placehold.co/400x300/ff9800/ffffff?text=Tobekgodang" alt="Tobekgodang" />
-            <span class="kel-tag">Kelurahan</span>
-            <span class="kel-label">Tobekgodang</span>
-          </a>
-          <a class="kel" href="#" aria-label="Kelurahan Sungaisibam">
-            <img src="https://placehold.co/400x300/0a0f1e/ffffff?text=Sungaisibam" alt="Sungaisibam" />
-            <span class="kel-tag">Kelurahan</span>
-            <span class="kel-label">Sungaisibam</span>
-          </a>
+      <!-- KANAN: Peta & Website Kelurahan -->
+      <div class="right-content">
+        <div class="map-container" id="dynPetaContainer"></div>
+        
+        <div class="kelurahan-section">
+          <div class="info-tabs"><span>WEBSITE KELURAHAN</span></div>
+          <div class="kelurahan-grid" id="dynKelurahanRow"></div>
         </div>
       </div>
+
     </div>
   </section>
 
-  <!-- ============ VISUAL 2 ============ -->
-  <section class="visual" data-index="1">
-    <div class="placeholder-page">
-      <div class="num">02</div>
-      <h2>Visual Halaman 2</h2>
-      <p>Area ini disiapkan untuk konten visual halaman kedua. Silakan isi sesuai kebutuhan.</p>
-      <span class="badge">Segera Hadir</span>
-    </div>
-  </section>
-
-  <!-- ============ VISUAL 3 ============ -->
-  <section class="visual" data-index="2">
-    <div class="placeholder-page">
-      <div class="num">03</div>
-      <h2>Visual Halaman 3</h2>
-      <p>Area ini disiapkan untuk konten visual halaman ketiga. Silakan isi sesuai kebutuhan.</p>
-      <span class="badge">Segera Hadir</span>
-    </div>
-  </section>
-
-  <!-- ============ VISUAL 4 ============ -->
-  <section class="visual" data-index="3">
-    <div class="placeholder-page">
-      <div class="num">04</div>
-      <h2>Visual Halaman 4</h2>
-      <p>Area ini disiapkan untuk konten visual halaman keempat. Silakan isi sesuai kebutuhan.</p>
-      <span class="badge">Segera Hadir</span>
-    </div>
-  </section>
-
-  <!-- ============ VISUAL 5 ============ -->
-  <section class="visual" data-index="4">
-    <div class="placeholder-page">
-      <div class="num">05</div>
-      <h2>Visual Halaman 5</h2>
-      <p>Area ini disiapkan untuk konten visual halaman kelima. Silakan isi sesuai kebutuhan.</p>
-      <span class="badge">Segera Hadir</span>
-    </div>
-
-    <!-- FOOTER -->
-    <footer class="footer">
-      <div>
-        <h4>Alamat</h4>
-        <p>Kantor Camat Binawidya<br />Jl. Contoh Alamat No. 123<br />Pekanbaru, Riau 28292</p>
+  <!-- VISUAL 2: PEGAWAI -->
+  <section class="visual v-generic" data-index="1">
+    <div class="glass-panel">
+      <div class="panel-title">Pegawai Kecamatan</div>
+      <div class="pegawai-layout">
+        <div class="pegawai-main">
+          <img id="pegawaiMainImg" src="" alt="Pegawai" style="opacity:0;" />
+          <div class="pegawai-desc">
+            <h3 id="pegawaiJabatan">-</h3><h2 id="pegawaiNama">-</h2>
+            <p id="pegawaiInfo">-</p>
+            <p id="pegawaiQuote" style="color:var(--emas); font-style:italic; margin-top:8px; font-size:11px;"></p>
+          </div>
+        </div>
+        <div class="pegawai-list" id="pegawaiList"></div>
       </div>
-      <div>
-        <h4>Kontak</h4>
-        <p>Telp: (0761) 123-456<br />Email: info@binawidya.go.id<br />Senin–Jumat, 08.00–16.00 WIB</p>
-      </div>
-      <div class="medsos">
-        <h4>Media Sosial</h4>
-        <a href="#" aria-label="Facebook">Facebook</a>
-        <a href="#" aria-label="Instagram">Instagram</a>
-        <a href="#" aria-label="YouTube">YouTube</a>
-        <a href="#" aria-label="Twitter / X">Twitter / X</a>
-      </div>
-      <div class="copyright">
-        © 2026 Pemerintah Kecamatan Binawidya. Seluruh hak cipta dilindungi.
-      </div>
-    </footer>
+    </div>
   </section>
 
-</div>
+  <!-- VISUAL 3: INFORMASI -->
+  <section class="visual v-generic" data-index="2">
+    <div class="glass-panel">
+      <div class="panel-title">Informasi Kecamatan</div>
+      <div class="info-grid" id="infoGrid"></div>
+    </div>
+  </section>
 
-<!-- DOT INDICATOR -->
-<nav class="dots-nav" id="dotsNav" aria-label="Navigasi visual"></nav>
+  <!-- VISUAL 4: GALERI -->
+  <section class="visual v-generic" data-index="3">
+    <div class="glass-panel">
+      <div class="panel-title">Galeri Kegiatan</div>
+      <div class="galeri-grid" id="galeriGrid"></div>
+    </div>
+  </section>
 
-<!-- SCROLL HINT -->
-<div class="scroll-hint" id="scrollHint">
-  <span>Scroll</span>
-  <span class="arrow"></span>
+  <!-- VISUAL 5: KINERJA -->
+  <section class="visual v-generic" data-index="4">
+    <div class="glass-panel">
+      <div class="panel-title">Kinerja Lurah</div>
+      <div class="kinerja-layout">
+        <div class="chart-area" id="chartContainer"></div>
+        <div class="rank-area" id="rankList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUAL 6: PROFIL -->
+  <section class="visual v-generic" data-index="5">
+    <div class="glass-panel">
+      <div class="panel-title">Profil & Sejarah</div>
+      <div class="profil-layout">
+        <div class="artikel-sejarah" id="dynSejarahArtikel"></div>
+        <div class="org-tree" id="dynStrukturTree"></div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
 <script>
 (function () {
   "use strict";
 
-  const visuals = Array.from(document.querySelectorAll(".visual"));
-  const dotsNav = document.getElementById("dotsNav");
-  const scrollHint = document.getElementById("scrollHint");
+  const API_URL = "https://script.google.com/macros/s/AKfycbwnGaP6MbbvCDDVpMOe1gkXR6Ler-lOs7fxr_LcDw_zpUhTwtknYWv-zm-GKKWuX-Ds0A/exec";
+
   let current = 0;
   let animating = false;
-  const TOTAL = visuals.length;
+  let autoSlideTimer = null;
+  let bgVideoElement = document.getElementById("bgVideo");
+  let bgLayerElement = document.getElementById("bgLayer");
+  let pengaturanData = {};
 
-  /* -------- Bangun dot indicator -------- */
-  const labels = ["Halaman Utama", "Visual 2", "Visual 3", "Visual 4", "Visual 5 & Footer"];
+  const visuals = Array.from(document.querySelectorAll(".visual"));
+  const navContainer = document.getElementById("navContainer");
+  const flashEffect = document.getElementById("flashEffect");
+  const TOTAL = visuals.length;
+  const labels = ["HOMEPAGE", "PEGAWAI", "INFORMASI", "GALERI", "KINERJA", "PROFIL"];
+
   visuals.forEach((_, i) => {
     const btn = document.createElement("button");
-    btn.setAttribute("aria-label", "Ke " + (labels[i] || "visual " + (i + 1)));
-    btn.innerHTML = '<span class="tip">' + (labels[i] || "Visual " + (i + 1)) + "</span>";
-    if (i === 0) btn.classList.add("active");
-    btn.addEventListener("click", () => goTo(i));
-    dotsNav.appendChild(btn);
+    btn.className = "nav-item" + (i === 0 ? " active" : "");
+    btn.innerHTML = labels[i];
+    btn.addEventListener("click", () => {
+      triggerFlash();
+      goTo(i);
+      resetAutoSlide();
+    });
+    navContainer.appendChild(btn);
   });
-  const dots = Array.from(dotsNav.children);
+  const navItems = Array.from(document.querySelectorAll(".nav-item"));
 
-  /* -------- Fungsi pindah visual -------- */
+  function triggerFlash() {
+    flashEffect.classList.add("active");
+    setTimeout(() => { flashEffect.classList.remove("active"); }, 200);
+  }
+
+  function updateBackground(index) {
+    const keyMap = ["bg_beranda", "bg_pegawai", "bg_informasi", "bg_galeri", "bg_kinerja", "bg_profil"];
+    let url = pengaturanData[keyMap[index]] || pengaturanData["bg_beranda"];
+    if (!url) return;
+
+    if (url.match(/\.(mp4|webm|ogg)$/i)) {
+      bgLayerElement.style.backgroundImage = "none";
+      bgVideoElement.style.display = "block";
+      bgVideoElement.src = url;
+      bgVideoElement.play();
+    } else {
+      bgVideoElement.style.display = "none";
+      bgVideoElement.pause();
+      bgLayerElement.style.backgroundImage = `url('${url}')`;
+    }
+  }
+
   function goTo(index) {
-    if (animating || index === current || index < 0 || index >= TOTAL) return;
+    if (index === current || index < 0 || index >= TOTAL) return;
+    if (animating) return;
     animating = true;
 
-    const prev = visuals[current];
-    const next = visuals[index];
-
-    prev.classList.remove("active");
-    // arah animasi: jika maju, masuk dari bawah; jika mundur, dari atas
-    const dir = index > current ? 1 : -1;
-    next.style.transform = "translateY(" + (dir * 60) + "px) scale(0.98)";
-    next.style.visibility = "hidden";
-
-    // paksa reflow
-    void next.offsetWidth;
-
-    next.classList.add("active");
-    next.style.transform = "";
+    visuals[current].classList.remove("active");
+    setTimeout(() => {
+      visuals[index].classList.add("active");
+      updateBackground(index);
+    }, 100);
 
     current = index;
-    updateUI();
-
-    setTimeout(() => { animating = false; }, 720);
+    navItems.forEach((d, i) => d.classList.toggle("active", i === current));
+    setTimeout(() => { animating = false; }, 1200);
   }
 
-  function updateUI() {
-    dots.forEach((d, i) => d.classList.toggle("active", i === current));
-    // scroll hint hanya tampil di visual 1 dan bukan visual terakhir
-    scrollHint.classList.toggle("hide", current === TOTAL - 1);
+  function startAutoSlide() {
+    autoSlideTimer = setInterval(() => {
+      triggerFlash();
+      goTo((current + 1) % TOTAL);
+    }, 60000);
+  }
+  function resetAutoSlide() {
+    clearInterval(autoSlideTimer);
+    startAutoSlide();
   }
 
-  /* -------- Navigasi scroll (wheel + touch) -------- */
-  let wheelLock = false;
+  /* ============ PERBAIKAN LOGIKA SCROLL ============ */
+  function isScrollable(el) {
+    if (!el) return false;
+    const style = window.getComputedStyle(el);
+    const overflowY = style.overflowY;
+    return (overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight;
+  }
 
   window.addEventListener("wheel", function (e) {
-    e.preventDefault();
-    if (wheelLock || animating) return;
-    if (Math.abs(e.deltaY) < 12) return;
+    let target = e.target;
+    while (target && target !== document.body) {
+      if (isScrollable(target)) {
+        const canScrollUp = target.scrollTop > 0;
+        const canScrollDown = target.scrollTop + target.clientHeight < target.scrollHeight;
+        if ((e.deltaY < 0 && canScrollUp) || (e.deltaY > 0 && canScrollDown)) {
+          return;
+        }
+      }
+      target = target.parentElement;
+    }
 
+    e.preventDefault();
+    if (animating || Math.abs(e.deltaY) < 15) return;
+    triggerFlash();
     if (e.deltaY > 0) goTo(current + 1);
     else goTo(current - 1);
-
-    wheelLock = true;
-    setTimeout(() => { wheelLock = false; }, 850);
+    resetAutoSlide();
   }, { passive: false });
 
-  /* Keyboard */
   window.addEventListener("keydown", function (e) {
-    if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); goTo(current + 1); }
-    if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); goTo(current - 1); }
-    if (e.key === "Home") { e.preventDefault(); goTo(0); }
-    if (e.key === "End") { e.preventDefault(); goTo(TOTAL - 1); }
+    if (animating) return;
+    if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); triggerFlash(); goTo(current + 1); resetAutoSlide(); }
+    if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); triggerFlash(); goTo(current - 1); resetAutoSlide(); }
   });
 
-  /* Touch swipe */
   let touchStartY = null;
+  let touchStartTarget = null;
+
   window.addEventListener("touchstart", (e) => {
     touchStartY = e.touches[0].clientY;
+    touchStartTarget = e.target;
   }, { passive: true });
 
   window.addEventListener("touchend", (e) => {
-    if (touchStartY === null) return;
+    if (touchStartY === null || animating) return;
+
+    let target = touchStartTarget;
+    while (target && target !== document.body) {
+      if (isScrollable(target)) return;
+      target = target.parentElement;
+    }
+
     const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dy) > 50 && !animating) {
+    if (Math.abs(dy) > 50) {
+      triggerFlash();
       if (dy < 0) goTo(current + 1);
       else goTo(current - 1);
+      resetAutoSlide();
     }
     touchStartY = null;
+    touchStartTarget = null;
   }, { passive: true });
 
-  /* Cegah scroll bawaan pada touchmove agar tidak "bounce" */
   window.addEventListener("touchmove", (e) => {
-    if (e.touches.length === 1) e.preventDefault();
+    if (e.touches.length === 1) {
+      let target = e.target;
+      while (target && target !== document.body) {
+        if (isScrollable(target)) return;
+        target = target.parentElement;
+      }
+      e.preventDefault();
+    }
   }, { passive: false });
+  /* =============================================== */
 
-  /* -------- Slider Informasi (10 slide, 10 detik) -------- */
-  const slider = document.getElementById("slider");
-  const slides = Array.from(slider.querySelectorAll(".slide"));
-  const sliderDots = document.getElementById("sliderDots");
-  let slideIndex = 0;
-  let slideTimer = null;
-  const SLIDE_DURATION = 10000; // 10 detik
+  async function fetchDataAndRender() {
+    try {
+      const response = await fetch(API_URL);
+      const text = await response.text();
+      let backendData = JSON.parse(text);
 
-  slides.forEach((_, i) => {
-    const s = document.createElement("span");
-    if (i === 0) s.classList.add("active");
-    s.addEventListener("click", () => { setSlide(i); resetTimer(); });
-    sliderDots.appendChild(s);
-  });
-  const sDots = Array.from(sliderDots.children);
+      if (backendData.error) return console.error(backendData.error);
 
-  function setSlide(i) {
-    slides[slideIndex].classList.remove("active");
-    sDots[slideIndex].classList.remove("active");
-    slideIndex = (i + slides.length) % slides.length;
-    slides[slideIndex].classList.add("active");
-    sDots[slideIndex].classList.add("active");
+      if (backendData.pengaturan) {
+        backendData.pengaturan.forEach(item => { pengaturanData[item.kunci] = item.nilai; });
+        renderHeaderDanSosial(pengaturanData);
+        updateBackground(0);
+      }
+
+      renderBeranda(backendData.beranda);
+      renderPegawai(backendData.pegawai);
+      renderInformasi(backendData.informasi);
+      renderGaleri(backendData.galeri);
+      renderKinerja(backendData.kinerja);
+      renderProfil(backendData.profil);
+
+      startAutoSlide();
+    } catch (error) {
+      console.error("Gagal fetch:", error);
+    }
   }
 
-  function nextSlide() { setSlide(slideIndex + 1); }
+  function renderHeaderDanSosial(data) {
+    const logoImg = document.getElementById("dynLogo");
+    const judulH1 = document.getElementById("dynJudul");
+    const subP = document.getElementById("dynSubJudul");
 
-  function resetTimer() {
-    clearInterval(slideTimer);
-    slideTimer = setInterval(nextSlide, SLIDE_DURATION);
+    if (data.logo_url && data.logo_url.trim() !== "") {
+      logoImg.src = data.logo_url; logoImg.style.display = "block";
+    } else { logoImg.style.display = "none"; }
+
+    judulH1.innerText = data.judul_halaman || "";
+    judulH1.style.display = (data.judul_halaman && data.judul_halaman.trim() !== "") ? "block" : "none";
+    subP.innerText = data.sub_judul || "";
+    subP.style.display = (data.sub_judul && data.sub_judul.trim() !== "") ? "block" : "none";
+
+    const socialContainer = document.getElementById("dynSocial");
+    socialContainer.innerHTML = "";
+    const sosmedList = [
+      { icon: data.social_fb_icon, link: data.social_fb_link, alt: "Facebook" },
+      { icon: data.social_ig_icon, link: data.social_ig_link, alt: "Instagram" },
+      { icon: data.social_yt_icon, link: data.social_yt_link, alt: "YouTube" },
+      { icon: data.social_x_icon,  link: data.social_x_link,  alt: "X" }
+    ];
+
+    sosmedList.forEach(s => {
+      if (s.icon && String(s.icon).trim() !== "" && s.link && String(s.link).trim() !== "" && String(s.link).trim() !== "#") {
+        const a = document.createElement("a");
+        a.href = String(s.link).trim(); a.target = "_blank"; a.rel = "noopener"; a.title = s.alt;
+        a.innerHTML = `<img src="${String(s.icon).trim()}" alt="${s.alt}" />`;
+        socialContainer.appendChild(a);
+      }
+    });
   }
 
-  resetTimer();
+  function renderBeranda(data) {
+    if (!data) return;
+    const camat = data.find(d => d.kategori === "camat");
+    if (camat) {
+      document.getElementById("dynCamatImg").src = camat.url_gambar || "";
+      document.getElementById("dynCamatNama").innerText = camat.nama_judul || "";
+      document.getElementById("dynCamatDesc").innerText = camat.deskripsi || "";
+    }
 
-  /* Pause slider saat tab tidak aktif (hemat resource) */
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) clearInterval(slideTimer);
-    else resetTimer();
-  });
+    const peta = data.find(d => d.kategori === "peta");
+    const petaContainer = document.getElementById("dynPetaContainer");
+    if (peta && peta.url_gambar && petaContainer) {
+      const v = String(peta.url_gambar).trim();
+      if (v.toLowerCase().startsWith("<iframe")) {
+        petaContainer.innerHTML = v;
+        const iframe = petaContainer.querySelector("iframe");
+        if (iframe) { iframe.style.width = "100%"; iframe.style.height = "100%"; iframe.style.border = "0"; }
+      } else {
+        petaContainer.innerHTML = `<img src="${v}" alt="Peta" />`;
+      }
+    }
 
-  updateUI();
+    const kelurahanList = data.filter(d => d.kategori === "kelurahan");
+    const row = document.getElementById("dynKelurahanRow");
+    row.innerHTML = "";
+    kelurahanList.forEach(k => {
+      const a = document.createElement("a");
+      a.className = "kel-card"; a.href = k.url_link || "#"; a.target = "_blank";
+      a.innerHTML = `<img src="${k.url_gambar || ''}" alt="${k.nama_judul || ''}" /><div class="kel-name">${k.nama_judul || ''}</div>`;
+      row.appendChild(a);
+    });
+  }
+
+  function renderInformasi(dataInfo) {
+    if (!dataInfo || dataInfo.length === 0) return;
+    const grid = document.getElementById("infoGrid");
+    grid.innerHTML = "";
+    dataInfo.forEach(info => {
+      const card = document.createElement("div");
+      card.className = "info-card";
+      let inner = "";
+      if (info.url_gambar && String(info.url_gambar).trim() !== "") {
+        inner += `<img src="${String(info.url_gambar).trim()}" alt="${info.judul || ''}" />`;
+      }
+      inner += `<h3>${info.judul || "Informasi"}</h3>`;
+      inner += `<p>${info.deskripsi || ""}</p>`;
+      card.innerHTML = inner;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderPegawai(dataPegawai) {
+    if (!dataPegawai || dataPegawai.length === 0) return;
+    const listContainer = document.getElementById("pegawaiList");
+    const mainImg = document.getElementById("pegawaiMainImg");
+    const txtJabatan = document.getElementById("pegawaiJabatan");
+    const txtNama = document.getElementById("pegawaiNama");
+    const txtInfo = document.getElementById("pegawaiInfo");
+    const txtQuote = document.getElementById("pegawaiQuote");
+
+    listContainer.innerHTML = "";
+    dataPegawai.forEach((p, index) => {
+      const item = document.createElement("div");
+      item.className = "pegawai-item" + (index === 0 ? " active" : "");
+      item.innerHTML = `<img src="${p.url_gambar}" alt="${p.nama}" onerror="this.style.display='none'" /><div class="info"><h4>${p.nama}</h4><p>${p.jabatan}</p></div>`;
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".pegawai-item").forEach(el => el.classList.remove("active"));
+        item.classList.add("active");
+        mainImg.style.opacity = 0;
+        setTimeout(() => {
+          mainImg.src = p.url_gambar;
+          txtJabatan.innerText = p.jabatan;
+          txtNama.innerText = p.nama;
+          txtInfo.innerHTML = `NIP. ${p.nip}`;
+          txtQuote.innerText = `"${p.quote}"`;
+          mainImg.style.opacity = 1;
+        }, 300);
+      });
+      listContainer.appendChild(item);
+
+      if (index === 0) {
+        mainImg.src = p.url_gambar; mainImg.style.opacity = 1;
+        txtJabatan.innerText = p.jabatan; txtNama.innerText = p.nama;
+        txtInfo.innerHTML = `NIP. ${p.nip}`; txtQuote.innerText = `"${p.quote}"`;
+      }
+    });
+  }
+
+  function renderGaleri(dataGaleri) {
+    if (!dataGaleri || dataGaleri.length === 0) return;
+    const galeriGrid = document.getElementById("galeriGrid");
+    galeriGrid.innerHTML = "";
+    dataGaleri.forEach(g => {
+      const el = document.createElement("div");
+      el.className = "galeri-item";
+      el.innerHTML = `<img src="${g.url_gambar}" alt="${g.judul}" /><div class="overlay"><h4>${g.judul}</h4><span>${g.tag || ''}</span></div>`;
+      galeriGrid.appendChild(el);
+    });
+  }
+
+  function renderKinerja(dataKinerja) {
+    if (!dataKinerja || dataKinerja.length === 0) return;
+    const chartContainer = document.getElementById("chartContainer");
+    const rankList = document.getElementById("rankList");
+    chartContainer.innerHTML = ""; rankList.innerHTML = "";
+
+    const sorted = [...dataKinerja].sort((a, b) => b.skor - a.skor);
+
+    sorted.forEach(l => {
+      const bar = document.createElement("div");
+      bar.className = "bar-group";
+      bar.innerHTML = `
+        <div class="bar-label"><span>${l.nama}</span><span>${l.skor}%</span></div>
+        <div class="bar-track">
+          <div class="bar-fill-walikota" style="width: ${l.walikota}%"></div>
+          <div class="bar-fill-camat" style="width: ${l.camat}%"></div>
+          <div class="bar-fill-harian" style="width: ${l.harian}%"></div>
+        </div>`;
+      chartContainer.appendChild(bar);
+    });
+
+    sorted.forEach((l, i) => {
+      const el = document.createElement("div");
+      el.className = "rank-item";
+      el.innerHTML = `<div class="num">${i + 1}</div><div class="info"><h4>${l.nama}</h4></div><div class="score">${l.skor}</div>`;
+      rankList.appendChild(el);
+    });
+  }
+
+  function renderProfil(dataProfil) {
+    if (!dataProfil || dataProfil.length === 0) return;
+    
+    // PERBAIKAN: variabel 'profil' kini dideklarasikan dengan benar
+    const profil = dataProfil[0];
+    const article = document.getElementById("dynSejarahArtikel");
+    
+    if (article && profil.teks_sejarah) {
+      const paragraphs = String(profil.teks_sejarah).split('\n').filter(t => t.trim() !== "");
+      let html = `<h2>${profil.judul_sejarah || ''}</h2>`;
+      paragraphs.forEach(p => { html += `<p>${p}</p>`; });
+      article.innerHTML = html;
+    }
+
+    const orgTree = document.getElementById("dynStrukturTree");
+    if (orgTree && profil.teks_struktur) {
+      orgTree.innerHTML = `<div class="org-box camat">${String(profil.teks_struktur).toUpperCase()}</div>`;
+      orgTree.innerHTML += `
+        <div class="org-box">Sekretaris Camat</div>
+        <div class="org-box">Kasi Pemerintahan</div>
+        <div class="org-box">Kasi Pembangunan</div>
+        <div class="org-box">Kasi Pelayanan Publik</div>`;
+    }
+  }
+
+  window.addEventListener("load", fetchDataAndRender);
 })();
 </script>
 </body>
