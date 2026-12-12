@@ -38,22 +38,13 @@
   }
   .bg-video {
     position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover;
-    filter: brightness(0.4) blur(3px); z-index: -2; display: none;
+    filter: brightness(0.4) blur(3px); z-index: 0; display: none;
   }
   .bg-overlay {
     position: fixed; inset: 0;
     background: radial-gradient(circle at center, transparent 0%, rgba(10,16,28,0.9) 100%);
     z-index: -1; pointer-events: none;
   }
-
-  /* ============ FLASH EFFECT ============ */
-  .flash-overlay {
-    position: fixed; inset: 0; z-index: 9999;
-    background: radial-gradient(circle, rgba(212, 175, 55, 0.4) 0%, transparent 70%);
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.4s ease;
-  }
-  .flash-overlay.active { opacity: 1; }
 
   /* ============ STAGE & VISUAL ============ */
   .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
@@ -338,7 +329,6 @@
 </head>
 <body>
 
-<div class="flash-overlay" id="flashEffect"></div>
 <div class="bg-layer" id="bgLayer"></div>
 <video class="bg-video" id="bgVideo" autoplay loop muted playsinline></video>
 <div class="bg-overlay"></div>
@@ -465,7 +455,6 @@
 
   const visuals = Array.from(document.querySelectorAll(".visual"));
   const navContainer = document.getElementById("navContainer");
-  const flashEffect = document.getElementById("flashEffect");
   const TOTAL = visuals.length;
   const labels = ["HOMEPAGE", "PEGAWAI", "INFORMASI", "GALERI", "KINERJA", "PROFIL"];
 
@@ -474,7 +463,6 @@
     btn.className = "nav-item" + (i === 0 ? " active" : "");
     btn.innerHTML = labels[i];
     btn.addEventListener("click", () => {
-      triggerFlash();
       goTo(i);
       resetAutoSlide();
     });
@@ -482,15 +470,14 @@
   });
   const navItems = Array.from(document.querySelectorAll(".nav-item"));
 
-  function triggerFlash() {
-    flashEffect.classList.add("active");
-    setTimeout(() => { flashEffect.classList.remove("active"); }, 200);
-  }
-
   function updateBackground(index) {
     const keyMap = ["bg_beranda", "bg_pegawai", "bg_informasi", "bg_galeri", "bg_kinerja", "bg_profil"];
     let url = pengaturanData[keyMap[index]] || pengaturanData["bg_beranda"];
-    if (!url) return;
+    
+    // Jika URL tidak ada di database, gunakan gambar default ini
+    if (!url || url.trim() === "") {
+       url = "https://picsum.photos/1920/1080"; 
+    }
 
     if (url.match(/\.(mp4|webm|ogg)$/i)) {
       bgLayerElement.style.backgroundImage = "none";
@@ -522,7 +509,6 @@
 
   function startAutoSlide() {
     autoSlideTimer = setInterval(() => {
-      triggerFlash();
       goTo((current + 1) % TOTAL);
     }, 60000);
   }
@@ -554,7 +540,6 @@
 
     e.preventDefault();
     if (animating || Math.abs(e.deltaY) < 15) return;
-    triggerFlash();
     if (e.deltaY > 0) goTo(current + 1);
     else goTo(current - 1);
     resetAutoSlide();
@@ -562,49 +547,9 @@
 
   window.addEventListener("keydown", function (e) {
     if (animating) return;
-    if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); triggerFlash(); goTo(current + 1); resetAutoSlide(); }
-    if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); triggerFlash(); goTo(current - 1); resetAutoSlide(); }
+    if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); goTo(current + 1); resetAutoSlide(); }
+    if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); goTo(current - 1); resetAutoSlide(); }
   });
-
-  let touchStartY = null;
-  let touchStartTarget = null;
-
-  window.addEventListener("touchstart", (e) => {
-    touchStartY = e.touches[0].clientY;
-    touchStartTarget = e.target;
-  }, { passive: true });
-
-  window.addEventListener("touchend", (e) => {
-    if (touchStartY === null || animating) return;
-
-    let target = touchStartTarget;
-    while (target && target !== document.body) {
-      if (isScrollable(target)) return;
-      target = target.parentElement;
-    }
-
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dy) > 50) {
-      triggerFlash();
-      if (dy < 0) goTo(current + 1);
-      else goTo(current - 1);
-      resetAutoSlide();
-    }
-    touchStartY = null;
-    touchStartTarget = null;
-  }, { passive: true });
-
-  window.addEventListener("touchmove", (e) => {
-    if (e.touches.length === 1) {
-      let target = e.target;
-      while (target && target !== document.body) {
-        if (isScrollable(target)) return;
-        target = target.parentElement;
-      }
-      e.preventDefault();
-    }
-  }, { passive: false });
-  /* =============================================== */
 
   async function fetchDataAndRender() {
     try {
@@ -797,11 +742,8 @@
 
   function renderProfil(dataProfil) {
     if (!dataProfil || dataProfil.length === 0) return;
-    
-    // PERBAIKAN: variabel 'profil' kini dideklarasikan dengan benar
     const profil = dataProfil[0];
     const article = document.getElementById("dynSejarahArtikel");
-    
     if (article && profil.teks_sejarah) {
       const paragraphs = String(profil.teks_sejarah).split('\n').filter(t => t.trim() !== "");
       let html = `<h2>${profil.judul_sejarah || ''}</h2>`;
