@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>BINAWIDYA — Portal Kecamatan</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,6 +29,8 @@
     font-family: var(--font-teks);
     background-color: var(--gelap);
     color: var(--putih);
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* ============ BACKGROUND LAYERS ============ */
@@ -192,7 +194,6 @@
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; 
     flex: 1; overflow-y: auto; align-content: start; padding-bottom: 5px;
   }
-  /* Kustom Scrollbar untuk kelurahan */
   .kelurahan-grid::-webkit-scrollbar { width: 4px; }
   .kelurahan-grid::-webkit-scrollbar-thumb { background: var(--emas); border-radius: 4px; }
 
@@ -474,7 +475,6 @@
     const keyMap = ["bg_beranda", "bg_pegawai", "bg_informasi", "bg_galeri", "bg_kinerja", "bg_profil"];
     let url = pengaturanData[keyMap[index]] || pengaturanData["bg_beranda"];
     
-    // Jika URL tidak ada di database, gunakan gambar default ini
     if (!url || url.trim() === "") {
        url = "https://picsum.photos/1920/1080"; 
     }
@@ -517,7 +517,7 @@
     startAutoSlide();
   }
 
-  /* ============ PERBAIKAN LOGIKA SCROLL ============ */
+  /* ============ LOGIKA SCROLL & SWIPE ============ */
   function isScrollable(el) {
     if (!el) return false;
     const style = window.getComputedStyle(el);
@@ -525,6 +525,8 @@
     return (overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight;
   }
 
+  /* ---------- Desktop: Wheel ---------- */
+  let wheelLock = false;
   window.addEventListener("wheel", function (e) {
     let target = e.target;
     while (target && target !== document.body) {
@@ -539,18 +541,87 @@
     }
 
     e.preventDefault();
-    if (animating || Math.abs(e.deltaY) < 15) return;
+    if (animating || wheelLock || Math.abs(e.deltaY) < 15) return;
+
+    wheelLock = true;
+    setTimeout(() => { wheelLock = false; }, 1200);
+
     if (e.deltaY > 0) goTo(current + 1);
     else goTo(current - 1);
     resetAutoSlide();
   }, { passive: false });
 
+  /* ---------- Mobile: Touch Swipe ---------- */
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+  let touchStartScrollable = null;
+
+  window.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+
+    // Cari elemen scrollable terdekat dari titik sentuh
+    touchStartScrollable = null;
+    let target = e.target;
+    while (target && target !== document.body) {
+      if (isScrollable(target)) {
+        touchStartScrollable = target;
+        break;
+      }
+      target = target.parentElement;
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchend", function (e) {
+    if (e.changedTouches.length !== 1) return;
+    if (animating) return;
+
+    const deltaX = e.changedTouches[0].clientX - touchStartX;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+    const deltaTime = Date.now() - touchStartTime;
+
+    // Abaikan jika sentuh terlalu lama (bukan swipe)
+    if (deltaTime > 600) return;
+
+    // Abaikan jika gerakan horizontal dominan (bukan swipe vertikal)
+    if (Math.abs(deltaX) > Math.abs(deltaY)) return;
+
+    // Threshold minimal 60px
+    if (Math.abs(deltaY) < 60) return;
+
+    // Jika swipe dimulai dari area scrollable, cek apakah masih bisa scroll
+    if (touchStartScrollable) {
+      const el = touchStartScrollable;
+      // Swipe ke atas (deltaY < 0) → scroll ke bawah dulu
+      if (deltaY < 0) {
+        if (el.scrollTop + el.clientHeight < el.scrollHeight - 2) {
+          return; // masih bisa scroll ke bawah
+        }
+      }
+      // Swipe ke bawah (deltaY > 0) → scroll ke atas dulu
+      if (deltaY > 0) {
+        if (el.scrollTop > 2) {
+          return; // masih bisa scroll ke atas
+        }
+      }
+    }
+
+    if (deltaY < 0) goTo(current + 1);  // swipe ke atas → visual berikutnya
+    else goTo(current - 1);              // swipe ke bawah → visual sebelumnya
+    resetAutoSlide();
+  }, { passive: true });
+
+  /* ---------- Keyboard ---------- */
   window.addEventListener("keydown", function (e) {
     if (animating) return;
     if (["ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); goTo(current + 1); resetAutoSlide(); }
     if (["ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); goTo(current - 1); resetAutoSlide(); }
   });
 
+  /* ============ FETCH DATA ============ */
   async function fetchDataAndRender() {
     try {
       const response = await fetch(API_URL);
