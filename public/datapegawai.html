@@ -10,13 +10,26 @@
   try {
     const raw = localStorage.getItem('app_session_v1');
     const s = raw ? JSON.parse(raw) : null;
-    const valid = s && s.data && s.data.username &&
-                  (s.mode === 'long' || !s.expiresAt || Date.now() <= s.expiresAt);
-    if (!valid) {
+
+    if (!s || !s.data || !s.data.username) {
+      location.replace('loginApp.html');
+      return;
+    }
+
+    let expMs = null;
+    if (s.expiresAt) {
+      const n = Number(s.expiresAt);
+      if (!isNaN(n) && n > 0) expMs = n < 1e12 ? n * 1000 : n; // detik → ms
+      else { const d = Date.parse(s.expiresAt); if (!isNaN(d)) expMs = d; }
+    }
+
+    if (expMs !== null && Date.now() > expMs) {
       localStorage.removeItem('app_session_v1');
       location.replace('loginApp.html');
     }
-  } catch (_) { location.replace('loginApp.html'); }
+  } catch (_) {
+    location.replace('loginApp.html');
+  }
 })();
 </script>
 
@@ -259,7 +272,7 @@
 /* ============================================================
    KONFIG — BACKEND SAAT INI
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzIBLzWZEQkjvvq9aDH-RybDEYQ2VdunObNrI-Qcqskj1jq9p4kiqnxrOTwC9DrqNs_Vg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyvnjpVFOPbYwwLflav5CnbfkFVpBmh1OmxIuQy6HeL_bRXdPOCkTr2nJmlVCNpTKAKwQ/exec';
 
 let DATA = {
   master_instansi: [],

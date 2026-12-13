@@ -10,17 +10,23 @@
   try {
     const raw = localStorage.getItem('app_session_v1');
     const s = raw ? JSON.parse(raw) : null;
-    const valid = s && s.data && s.data.username &&
-                  (s.mode === 'long' || !s.expiresAt || Date.now() <= s.expiresAt);
-    if (!valid) {
+    if (!s || !s.data || !s.data.username) {
+      document.documentElement.innerHTML = '<head><title>Redirect…</title></head><body></body>';
+      location.replace('loginApp.html');
+      return;
+    }
+    let expMs = null;
+    if (s.expiresAt) {
+      const n = Number(s.expiresAt);
+      if (!isNaN(n) && n > 0) expMs = n < 1e12 ? n * 1000 : n;
+      else { const d = Date.parse(s.expiresAt); if (!isNaN(d)) expMs = d; }
+    }
+    if (expMs !== null && Date.now() > expMs) {
       localStorage.removeItem('app_session_v1');
       document.documentElement.innerHTML = '<head><title>Redirect…</title></head><body></body>';
       location.replace('loginApp.html');
     }
-  } catch (_) {
-    localStorage.removeItem('app_session_v1');
-    location.replace('loginApp.html');
-  }
+  } catch (_) { location.replace('loginApp.html'); }
 })();
 </script>
 
@@ -69,34 +75,25 @@ body{
 }
 .wrap{max-width:1400px;margin:0 auto;padding:20px}
 
-/* HEADER */
-.header{display:flex;justify-content:space-between;align-items:flex-start;
-  gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
 .header .title-block{display:flex;align-items:center;gap:14px}
-.logo-badge{width:52px;height:52px;border-radius:14px;
-  background:linear-gradient(135deg,var(--primary),#8b5cf6);
-  display:grid;place-items:center;font-size:24px;color:#fff;
-  box-shadow:0 8px 24px rgba(79,70,229,.35);flex-shrink:0;}
+.logo-badge{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--primary),#8b5cf6);
+  display:grid;place-items:center;font-size:24px;color:#fff;box-shadow:0 8px 24px rgba(79,70,229,.35);flex-shrink:0;}
 h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
 .sub{font-size:13px;color:var(--text-2);margin-top:4px}
 .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .icon-btn{width:42px;height:42px;border-radius:12px;padding:0;font-size:18px;
   background:var(--card);border:1px solid var(--border);color:var(--text-2);
-  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
-  transition:all .15s;box-shadow:var(--shadow-sm);}
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s;box-shadow:var(--shadow-sm);}
 .icon-btn:hover{background:var(--card-2);color:var(--text)}
 
-/* BUTTONS */
 button{font-family:inherit;cursor:pointer;border:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;
-  transition:all .15s;white-space:nowrap;}
+  padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;transition:all .15s;white-space:nowrap;}
 .btn:disabled{opacity:.6;cursor:not-allowed}
-.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 6px 18px rgba(79,70,229,.35);}
 .btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 24px rgba(79,70,229,.45)}
-.btn-secondary{background:var(--card);color:var(--text-2);
-  border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.btn-secondary{background:var(--card);color:var(--text-2);border:1px solid var(--border);box-shadow:var(--shadow-sm);}
 .btn-secondary:hover:not(:disabled){background:var(--card-2);color:var(--text);border-color:var(--primary)}
 .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-2)}
 .btn-ghost:hover{background:var(--card);color:var(--text)}
@@ -107,29 +104,21 @@ button{font-family:inherit;cursor:pointer;border:none}
 .btn-icon{width:36px;height:36px;padding:0;font-size:15px}
 .btn-block{width:100%;justify-content:center}
 
-/* MAIN TABS */
-.main-tabs{display:flex;gap:6px;margin-bottom:16px;padding:5px;
-  background:var(--card-2);border-radius:14px;border:1px solid var(--border);}
-.main-tab{flex:1;padding:13px 16px;border-radius:10px;border:none;
-  background:transparent;color:var(--text-2);font-size:14px;font-weight:700;
-  cursor:pointer;font-family:inherit;transition:all .15s;
+.main-tabs{display:flex;gap:6px;margin-bottom:16px;padding:5px;background:var(--card-2);border-radius:14px;border:1px solid var(--border);}
+.main-tab{flex:1;padding:13px 16px;border-radius:10px;border:none;background:transparent;color:var(--text-2);
+  font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;
   display:flex;align-items:center;justify-content:center;gap:8px;}
 .main-tab:hover{background:var(--card);color:var(--text)}
-.main-tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-2));
-  color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35);}
+.main-tab.active{background:linear-gradient(135deg,var(--primary),var(--primary-2));color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35);}
 
 .toolbar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
 .search-wrap{position:relative;flex:1;min-width:200px}
-.search-wrap input{width:100%;padding:12px 14px;border-radius:12px;
-  border:1px solid var(--border);background:var(--card);color:var(--text);
-  font-size:14px;font-family:inherit;box-shadow:var(--shadow-sm);}
+.search-wrap input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-size:14px;font-family:inherit;box-shadow:var(--shadow-sm);}
 .search-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(79,70,229,.12)}
 
-/* GROUP HIRARKI */
-.group-wrap{margin-bottom:16px;background:var(--card);border:1px solid var(--border);
-  border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);}
-.group-head{display:flex;justify-content:space-between;align-items:center;
-  padding:16px 20px;background:var(--card-2);cursor:pointer;transition:background .15s}
+.group-wrap{margin-bottom:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.group-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--card-2);cursor:pointer;transition:background .15s}
 .group-head:hover{background:var(--border-2)}
 .group-head .g-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--text)}
 .group-head .g-meta{font-size:12px;color:var(--muted);font-weight:600;background:var(--card);padding:4px 10px;border-radius:999px;border:1px solid var(--border)}
@@ -138,15 +127,11 @@ button{font-family:inherit;cursor:pointer;border:none}
 .group-wrap.collapsed .group-body{display:none}
 .group-body{display:flex;flex-direction:column;gap:10px;padding:14px}
 
-/* FORM CARDS */
-.form-list{display:flex;flex-direction:column;gap:12px}
-.form-card{display:flex;align-items:flex-start;gap:16px;padding:16px;
-  background:var(--card);border:1px solid var(--border);border-radius:12px;
-  transition:all .15s;cursor:pointer;}
+.form-card{display:flex;align-items:flex-start;gap:16px;padding:16px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;transition:all .15s;cursor:pointer;}
 .form-card:hover{box-shadow:var(--shadow);border-color:var(--primary)}
 .form-card .thumb{width:72px;height:72px;border-radius:10px;flex-shrink:0;
-  background:linear-gradient(135deg,#c7d2fe,#e9d5ff);display:grid;place-items:center;
-  font-size:30px;overflow:hidden;}
+  background:linear-gradient(135deg,#c7d2fe,#e9d5ff);display:grid;place-items:center;font-size:30px;overflow:hidden;}
 html[data-theme="dark"] .form-card .thumb{background:linear-gradient(135deg,#3730a3,#6b21a8)}
 .form-card .thumb img{width:100%;height:100%;object-fit:cover}
 .form-card .info{flex:1;min-width:0}
@@ -157,61 +142,45 @@ html[data-theme="dark"] .form-card .thumb{background:linear-gradient(135deg,#373
 .form-card .badges{display:flex;gap:6px;flex-wrap:wrap}
 .form-card .actions{display:flex;gap:6px;flex-shrink:0}
 
-/* BADGES */
-.badge{display:inline-flex;align-items:center;gap:5px;
-  padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
 .badge.pub{background:var(--success-soft);color:var(--success)}
 .badge.draft{background:var(--warn-soft);color:var(--warn)}
 .badge.verif{background:var(--info-soft);color:var(--info)}
 .badge.st-wait{background:var(--warn-soft);color:var(--warn)}
 .badge.st-ok{background:var(--success-soft);color:var(--success)}
 .badge.st-rev{background:var(--danger-soft);color:var(--danger)}
-.badge.st-none{background:var(--danger-soft);color:var(--danger)} /* Belum verifikasi merah */
+.badge.st-none{background:var(--danger-soft);color:var(--danger)}
+.badge.creator{background:var(--primary-soft);color:var(--primary)}
 
-/* EMPTY */
-.empty{text-align:center;padding:60px 20px;color:var(--text-2);
-  background:var(--card);border-radius:var(--radius);border:1px dashed var(--border)}
-.empty .ico{width:72px;height:72px;border-radius:22px;margin:0 auto 16px;
-  background:var(--primary-soft);display:grid;place-items:center;font-size:32px;}
+.empty{text-align:center;padding:60px 20px;color:var(--text-2);background:var(--card);border-radius:var(--radius);border:1px dashed var(--border)}
+.empty .ico{width:72px;height:72px;border-radius:22px;margin:0 auto 16px;background:var(--primary-soft);display:grid;place-items:center;font-size:32px;}
 .empty h3{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--text)}
 .empty p{margin:0;font-size:13px;color:var(--muted);max-width:400px;margin:0 auto}
 
-/* MODALS */
-.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  display:none;align-items:center;justify-content:center;
-  z-index:100;padding:20px;animation:fadeIn .18s ease;}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:20px;animation:fadeIn .18s ease;}
 .modal-bg.show{display:flex}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal{background:var(--card);border-radius:20px;width:100%;max-width:760px;
-  max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);
-  border:1px solid var(--border);animation:slideUp .22s cubic-bezier(.2,.8,.2,1);}
+.modal{background:var(--card);border-radius:20px;width:100%;max-width:760px;max-height:92vh;overflow-y:auto;
+  box-shadow:var(--shadow-lg);border:1px solid var(--border);animation:slideUp .22s cubic-bezier(.2,.8,.2,1);}
 .modal-lg{max-width:1050px}
 .modal-xl{max-width:1200px}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.modal-head{display:flex;justify-content:space-between;align-items:center;
-  padding:20px 24px;border-bottom:1px solid var(--border);
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border);
   position:sticky;top:0;background:var(--card);z-index:5;border-radius:20px 20px 0 0;}
 .modal-head h2{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px}
-.close-x{background:var(--border-2);color:var(--text-2);border:none;
-  width:34px;height:34px;padding:0;border-radius:9px;font-size:15px;
-  display:grid;place-items:center;cursor:pointer;}
+.close-x{background:var(--border-2);color:var(--text-2);border:none;width:34px;height:34px;padding:0;border-radius:9px;font-size:15px;display:grid;place-items:center;cursor:pointer;}
 .close-x:hover{background:var(--border);color:var(--text)}
 .modal-body{padding:22px 24px}
-.modal-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
-  padding:16px 24px;border-top:1px solid var(--border);
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding:16px 24px;border-top:1px solid var(--border);
   position:sticky;bottom:0;background:var(--card);border-radius:0 0 20px 20px;}
 
-/* FORMS */
 .fg{margin-bottom:16px}
-.fg label{display:block;font-size:11.5px;font-weight:600;color:var(--text-2);
-  margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase;}
+.fg label{display:block;font-size:11.5px;font-weight:600;color:var(--text-2);margin-bottom:6px;letter-spacing:.03em;text-transform:uppercase;}
 .fg label .req{color:var(--danger);margin-left:2px}
-.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;border-radius:10px;
-  border:1px solid var(--border);background:var(--card-2);
-  color:var(--text);font-size:14px;font-family:inherit;transition:all .15s;}
-.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary);
-  background:var(--card);box-shadow:0 0 0 4px rgba(79,70,229,.12);}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);
+  background:var(--card-2);color:var(--text);font-size:14px;font-family:inherit;transition:all .15s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary);background:var(--card);box-shadow:0 0 0 4px rgba(79,70,229,.12);}
 .fg textarea{resize:vertical;min-height:70px}
 .fg .hint{font-size:11.5px;color:var(--muted);margin-top:5px;display:block}
 .fg input[readonly],.fg select[disabled]{background:var(--border-2);color:var(--muted);cursor:not-allowed}
@@ -219,132 +188,93 @@ html[data-theme="dark"] .form-card .thumb{background:linear-gradient(135deg,#373
 .grid-2 .full{grid-column:1/-1}
 @media(max-width:600px){.grid-2{grid-template-columns:1fr}}
 
-/* BUILDER FIELDS */
-.field-item{background:var(--card-2);border:1px solid var(--border);
-  border-radius:12px;padding:14px;margin-bottom:10px;}
-.field-item .f-head{display:flex;justify-content:space-between;align-items:center;
-  margin-bottom:10px;gap:8px;}
-.field-item .f-num{background:var(--primary-soft);color:var(--primary);
-  width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
-  font-size:12px;font-weight:800;flex-shrink:0;}
+.field-item{background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
+.field-item .f-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;}
+.field-item .f-num{background:var(--primary-soft);color:var(--primary);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0;}
 .field-item .f-actions{display:flex;gap:4px}
 .field-item .f-actions .btn{width:30px;height:30px;padding:0;font-size:13px}
 .field-item .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
 .field-item .row.one{grid-template-columns:1fr}
-.field-item .row.three{grid-template-columns:1fr 1fr 1fr}
-@media(max-width:600px){.field-item .row,.field-item .row.three{grid-template-columns:1fr}}
-.field-item .row label{font-size:10.5px;font-weight:700;color:var(--text-2);
-  text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;display:block}
-.field-item .row input,.field-item .row select,.field-item .row textarea{
-  width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);
-  background:var(--card);color:var(--text);font-size:13px;font-family:inherit;}
+@media(max-width:600px){.field-item .row{grid-template-columns:1fr}}
+.field-item .row label{font-size:10.5px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;display:block}
+.field-item .row input,.field-item .row select,.field-item .row textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-family:inherit;}
 .field-item .opts-wrap,.field-item .up-wrap,.field-item .peta-wrap{margin-top:6px;display:none}
-.field-item .opts-wrap.show,.field-item .up-wrap.show,.field-item .peta-wrap.show{display:block}
+.field-item .opts-wrap.show,.field-item .peta-wrap.show{display:block}
 .field-item .up-wrap.show{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .field-item .peta-wrap.show{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 
 .thumb-up{display:flex;align-items:center;gap:14px;margin-bottom:12px}
-.thumb-prev{width:80px;height:80px;border-radius:12px;flex-shrink:0;
-  background:linear-gradient(135deg,#c7d2fe,#e9d5ff);display:grid;place-items:center;
-  font-size:30px;overflow:hidden;cursor:pointer;border:2px dashed var(--border)}
+.thumb-prev{width:80px;height:80px;border-radius:12px;flex-shrink:0;background:linear-gradient(135deg,#c7d2fe,#e9d5ff);
+  display:grid;place-items:center;font-size:30px;overflow:hidden;cursor:pointer;border:2px dashed var(--border)}
 html[data-theme="dark"] .thumb-prev{background:linear-gradient(135deg,#3730a3,#6b21a8)}
 .thumb-prev img{width:100%;height:100%;object-fit:cover}
 .thumb-prev.filled{border-style:solid}
 .thumb-info{font-size:12px;color:var(--muted)}
 
-/* FILL FORM */
-.fill-form .form-field{margin-bottom:16px;padding:14px;background:var(--card-2);
-  border-radius:10px;border:1px solid var(--border-2);}
+.fill-form .form-field{margin-bottom:16px;padding:14px;background:var(--card-2);border-radius:10px;border:1px solid var(--border-2);}
 .fill-form .form-field .lbl{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--text)}
 .fill-form .form-field .req{color:var(--danger);margin-left:2px}
 .fill-form .form-field input,.fill-form .form-field select,.fill-form .form-field textarea{
   width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--border);
   background:var(--card);color:var(--text);font-size:14px;font-family:inherit;}
 .fill-form .form-field textarea{resize:vertical;min-height:80px}
-.fill-form .form-field .hint{font-size:11px;color:var(--muted);margin-top:4px;display:block}
 
-.upload-area{border:2px dashed var(--border);border-radius:10px;padding:20px;
-  text-align:center;cursor:pointer;transition:all .15s;background:var(--card);}
+.upload-area{border:2px dashed var(--border);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:all .15s;background:var(--card);}
 .upload-area:hover{border-color:var(--primary);background:var(--primary-soft)}
 .upload-area .big{font-size:32px;margin-bottom:6px}
 .upload-area .txt{font-size:12px;color:var(--muted)}
 .file-list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
-.file-item{display:flex;justify-content:space-between;align-items:center;
-  padding:8px 12px;background:var(--card);border-radius:8px;border:1px solid var(--border-2);
-  font-size:12.5px;}
+.file-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card);border-radius:8px;border:1px solid var(--border-2);font-size:12.5px;}
 .file-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.file-item .del{background:transparent;color:var(--danger);border:none;
-  padding:4px 8px;cursor:pointer;font-size:14px;border-radius:6px;}
+.file-item .del{background:transparent;color:var(--danger);border:none;padding:4px 8px;cursor:pointer;font-size:14px;border-radius:6px;}
 .file-item .del:hover{background:var(--danger-soft)}
 
-/* PETA */
-.peta-toolbar{display:flex;gap:6px;margin-bottom:8px}
-.peta-toggle{padding:6px 12px;border-radius:8px;border:1px solid var(--border);
-  background:var(--card);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;}
+.peta-toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.peta-toggle{padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text-2);font-size:12px;font-weight:600;cursor:pointer;}
 .peta-toggle.active{background:var(--primary);color:#fff;border-color:transparent}
-.peta-toggle:disabled{opacity:.6;cursor:wait}
+.peta-gps{background:linear-gradient(135deg,#059669,#10b981)!important;color:#fff!important;border-color:transparent!important;font-weight:700;}
 .peta-map{width:100%;height:280px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
 .peta-coord{font-family:monospace;font-size:11px;color:var(--muted);margin-top:6px;display:block}
 
-.peta-thumb{width:120px;height:80px;border-radius:8px;overflow:hidden;border:1px solid var(--border);
-  cursor:pointer;position:relative;background:#eee}
+.peta-thumb{width:120px;height:80px;border-radius:8px;overflow:hidden;border:1px solid var(--border);cursor:pointer;position:relative;background:#eee}
 .peta-thumb .leaflet-container{width:120px;height:80px}
-.peta-thumb .coord-label{position:absolute;bottom:0;left:0;right:0;
-  background:rgba(15,23,42,.75);color:#fff;font-size:9px;padding:2px 4px;
-  text-align:center;z-index:500}
-.peta-thumb-empty{width:120px;height:80px;border-radius:8px;border:1px dashed var(--border);
-  display:grid;place-items:center;font-size:10px;color:var(--muted);background:var(--card-2)}
+.peta-thumb .coord-label{position:absolute;bottom:0;left:0;right:0;background:rgba(15,23,42,.75);color:#fff;font-size:9px;padding:2px 4px;text-align:center;z-index:500}
+.peta-thumb-empty{width:120px;height:80px;border-radius:8px;border:1px dashed var(--border);display:grid;place-items:center;font-size:10px;color:var(--muted);background:var(--card-2)}
 
-/* TABLE DATA */
 .table-wrap{overflow-x:auto;width:100%;border-radius:10px;border:1px solid var(--border)}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-thead th{background:var(--card-2);color:var(--text-2);padding:12px 14px;
-  text-align:left;white-space:nowrap;font-weight:600;font-size:11.5px;
-  letter-spacing:.03em;text-transform:uppercase;border-bottom:1px solid var(--border);}
-tbody td{padding:11px 14px;border-bottom:1px solid var(--border-2);
-  color:var(--text);vertical-align:middle;}
+thead th{background:var(--card-2);color:var(--text-2);padding:12px 14px;text-align:left;white-space:nowrap;font-weight:600;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--border-2);color:var(--text);vertical-align:middle;}
 tbody tr:hover td{background:var(--card-2)}
 
-/* LOG */
 .log-list{display:flex;flex-direction:column;gap:8px}
-.log-item{display:flex;gap:12px;padding:12px 14px;border-radius:10px;
-  background:var(--card);border:1px solid var(--border-2);font-size:12.5px;}
-.log-item .log-ic{width:34px;height:34px;border-radius:9px;flex-shrink:0;
-  background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:16px;}
+.log-item{display:flex;gap:12px;padding:12px 14px;border-radius:10px;background:var(--card);border:1px solid var(--border-2);font-size:12.5px;}
+.log-item .log-ic{width:34px;height:34px;border-radius:9px;flex-shrink:0;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-size:16px;}
 .log-item .log-body{flex:1;min-width:0}
 .log-item .log-body .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
 .log-item .log-body .uname{font-weight:700;color:var(--text)}
-.log-item .log-body .badge-act{font-size:10px;font-weight:800;padding:2px 8px;
-  border-radius:6px;background:var(--primary-soft);color:var(--primary);text-transform:uppercase;}
+.log-item .log-body .badge-act{font-size:10px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--primary-soft);color:var(--primary);text-transform:uppercase;}
 .log-item .log-body .badge-act.ok{background:var(--success-soft);color:var(--success)}
 .log-item .log-body .badge-act.err{background:var(--danger-soft);color:var(--danger)}
 .log-item .log-body .time{margin-left:auto;font-size:11px;color:var(--muted)}
 .log-item .log-body .detail{color:var(--text-2);margin-top:2px}
-.log-item .log-body .form-tag{display:inline-block;padding:1px 7px;border-radius:5px;
-  background:var(--card-2);border:1px solid var(--border-2);font-size:10.5px;color:var(--text-2);margin-left:6px;}
+.log-item .log-body .form-tag{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--card-2);border:1px solid var(--border-2);font-size:10.5px;color:var(--text-2);margin-left:6px;}
 
-.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;
-  border-radius:14px;color:#fff;font-size:14px;font-weight:600;
-  opacity:0;transform:translateY(20px) scale(.95);
-  transition:all .3s cubic-bezier(.2,.8,.2,1);
-  z-index:200;max-width:400px;box-shadow:var(--shadow-lg);
-  display:flex;align-items:center;gap:10px;pointer-events:none;}
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 20px;border-radius:14px;color:#fff;font-size:14px;font-weight:600;
+  opacity:0;transform:translateY(20px) scale(.95);transition:all .3s cubic-bezier(.2,.8,.2,1);
+  z-index:200;max-width:400px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;pointer-events:none;}
 .toast.show{opacity:1;transform:translateY(0) scale(1)}
-.toast .ico{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);
-  display:grid;place-items:center;font-size:13px;flex-shrink:0;}
+.toast .ico{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:13px;flex-shrink:0;}
 .toast.success{background:linear-gradient(135deg,#059669,#10b981)}
 .toast.error{background:linear-gradient(135deg,#dc2626,#ef4444)}
 .toast.info{background:linear-gradient(135deg,#2563eb,#4f46e5)}
 .toast.warn{background:linear-gradient(135deg,#f59e0b,#f97316)}
 
-.spinner{width:34px;height:34px;border:3px solid var(--border);
-  border-top-color:var(--primary);border-radius:50%;
-  animation:spin 1s linear infinite;margin:0 auto 12px;}
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px;}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-box{text-align:center;padding:40px 20px;color:var(--text-2);font-size:13px}
 
-.detail-row{display:grid;grid-template-columns:180px 1fr;gap:8px;
-  padding:10px 0;border-bottom:1px solid var(--border-2);font-size:13px;}
+.detail-row{display:grid;grid-template-columns:180px 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--border-2);font-size:13px;}
 .detail-row:last-child{border-bottom:none}
 .detail-row .lbl{font-weight:700;color:var(--text-2)}
 .detail-row .val{color:var(--text);word-break:break-word}
@@ -373,12 +303,8 @@ tbody tr:hover td{background:var(--card-2)}
     </div>
     <div class="header-actions">
       <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tema">🌙</button>
-      <button class="btn btn-secondary" onclick="reloadPage()" title="Muat ulang">
-        <span>🔄</span> Refresh
-      </button>
-      <button class="btn btn-danger btn-sm" onclick="logout()" title="Keluar">
-        <span>⏻</span> Logout
-      </button>
+      <button class="btn btn-secondary" onclick="reloadPage()" title="Muat ulang"><span>🔄</span> Refresh</button>
+      <button class="btn btn-danger btn-sm" onclick="logout()" title="Keluar"><span>⏻</span> Logout</button>
     </div>
   </div>
 
@@ -389,12 +315,8 @@ tbody tr:hover td{background:var(--card-2)}
 
   <div id="mainContent" style="display:none">
     <div class="main-tabs">
-      <button class="main-tab active" data-main-tab="forms" onclick="switchMainTab('forms')">
-        📋 Daftar Form
-      </button>
-      <button class="main-tab" data-main-tab="log" id="tabLogBtn" onclick="switchMainTab('log')" style="display:none">
-        📜 Log Aktivitas
-      </button>
+      <button class="main-tab active" data-main-tab="forms" onclick="switchMainTab('forms')">📋 Daftar Form</button>
+      <button class="main-tab" data-main-tab="log" id="tabLogBtn" onclick="switchMainTab('log')" style="display:none">📜 Log Aktivitas</button>
     </div>
 
     <div id="tabForms">
@@ -403,9 +325,7 @@ tbody tr:hover td{background:var(--card-2)}
           <input id="search" placeholder="Cari judul form…" autocomplete="off"/>
         </div>
         <span class="badge pub" id="totalForm">0 form</span>
-        <button class="btn btn-primary" id="btnAdd" onclick="openFormBuilder()" style="display:none">
-          <span>➕</span> Buat Form Baru
-        </button>
+        <button class="btn btn-primary" id="btnAdd" onclick="openFormBuilder()" style="display:none"><span>➕</span> Buat Form Baru</button>
       </div>
       <div id="formGroupedList"></div>
     </div>
@@ -463,7 +383,7 @@ tbody tr:hover td{background:var(--card-2)}
 
         <div class="fg full" id="verifWrap" style="display:none">
           <div style="padding:10px 14px;background:var(--info-soft);border-radius:8px;font-size:12px;color:var(--info);margin-bottom:12px">
-            ℹ️ Verifikator 1 dipilih manual. Verifikator 2 & 3 akan <b>terkunci otomatis</b> saat user mengisi form (menyesuaikan Lurah/Camat instansi penginput).
+            ℹ️ Verifikator 1 dipilih manual. Verifikator 2 & 3 akan <b>terkunci otomatis</b> saat user mengisi form.
           </div>
           <label>Verifikator 1 (bebas)</label>
           <select id="bVerif1"></select>
@@ -569,8 +489,7 @@ tbody tr:hover td{background:var(--card-2)}
       <button class="close-x" onclick="closeDelete()">✕</button>
     </div>
     <div class="modal-body">
-      <div style="padding:14px;background:var(--danger-soft);border-radius:10px;
-        border-left:4px solid var(--danger);margin-bottom:16px;color:var(--danger);font-size:13px;font-weight:600">
+      <div style="padding:14px;background:var(--danger-soft);border-radius:10px;border-left:4px solid var(--danger);margin-bottom:16px;color:var(--danger);font-size:13px;font-weight:600">
         ⚠️ Menghapus form akan menghapus semua data, sheet, dan folder terkait. Tidak bisa dibatalkan.
       </div>
       <div class="fg">
@@ -588,29 +507,63 @@ tbody tr:hover td{background:var(--card-2)}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============================================================ */
-const API_URL_FORM   = 'https://script.google.com/macros/s/AKfycbw7RFbs5Oet8Wbza9l0KOj3Phtk6CfZy9JXrC2austtCY64hTveGNViRMBB-Yu6sae1/exec';
-const API_URL_PUSAT  = 'https://script.google.com/macros/s/AKfycbz6EI_x4njwYfZw-jvwLM2DHOsrUbCyjuUdr54-WW1E8r3yN3fX68HrmidDf5SIVuAQ5A/exec';
-/* ============================================================ */
+/* ============================================================ KONFIG ============================================================ */
+const API_URL_FORM   = 'https://script.google.com/macros/s/AKfycbztSsY-e45OuEd3GUqbp3MkcPjrFhaODcTH1WQX6fagJscWYWcelKSSvmpPmlhWCRtGOA/exec';
+const API_URL_PUSAT  = 'https://script.google.com/macros/s/AKfycbyvnjpVFOPbYwwLflav5CnbfkFVpBmh1OmxIuQy6HeL_bRXdPOCkTr2nJmlVCNpTKAKwQ/exec';
 
+/* ============================================================ SESSION ============================================================ */
 const Session = (function(){
   const KEY = 'app_session_v1';
+  function _expiryMs(obj){
+    if (!obj || !obj.expiresAt) return null;
+    const n = Number(obj.expiresAt);
+    if (!isNaN(n) && n > 0) return n < 1e12 ? n * 1000 : n;
+    const d = Date.parse(obj.expiresAt);
+    return isNaN(d) ? null : d;
+  }
   function _read(){
     try {
-      const raw = localStorage.getItem(KEY); if (!raw) return null;
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
       const obj = JSON.parse(raw);
-      if (!obj || !obj.data || !obj.data.username){ localStorage.removeItem(KEY); return null; }
-      if (obj.mode === 'short' && obj.expiresAt && Date.now() > obj.expiresAt){ localStorage.removeItem(KEY); return null; }
+      if (!obj || !obj.data || !obj.data.username) return null;
+      const expMs = _expiryMs(obj);
+      if (expMs !== null && Date.now() > expMs) {
+        localStorage.removeItem(KEY);
+        return null;
+      }
       return obj;
-    } catch(_){ localStorage.removeItem(KEY); return null; }
+    } catch(_){ return null; }
   }
-  return { get(f){ const s=_read(); return s ? (s.data[f]||null) : null; }, clear(){ localStorage.removeItem(KEY); } };
+  return {
+    get(f){ const s = _read(); return s ? (s.data[f] != null ? s.data[f] : null) : null; },
+    patch(partial){
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return;
+        const o = JSON.parse(raw);
+        if (!o || !o.data) return;
+        Object.keys(partial||{}).forEach(k => { o.data[k] = String(partial[k] == null ? '' : partial[k]); });
+        localStorage.setItem(KEY, JSON.stringify(o));
+      } catch(_){}
+    },
+    hasInstansi(){
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return false;
+        const o = JSON.parse(raw);
+        return !!(o && o.data && o.data.instansi && String(o.data.instansi).trim());
+      } catch(_) { return false; }
+    },
+    clear(){ localStorage.removeItem(KEY); }
+  };
 })();
 
 const U = {
   username: Session.get('username') || '',
   nama: Session.get('nama_user') || '',
-  role: Session.get('role') || 'User'
+  role: Session.get('role') || 'User',
+  instansi: Session.get('instansi') || ''
 };
 let IS_ADMIN = (String(U.role).toLowerCase() === 'admin');
 
@@ -638,7 +591,6 @@ const TILE_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Ima
 const ATTR_STREET = '© OpenStreetMap';
 const ATTR_SAT = '© Esri, Maxar';
 
-// Hirarki Jabatan untuk pengurutan grup
 const JABATAN_ORDER = [
   'camat', 'sekretaris camat', 'sekretariat kecamatan', 'sub bagian umum', 'sub bagian keuangan',
   'seksi pemerintahan', 'seksi trantib', 'seksi ppm', 'seksi kesos', 'seksi pelayanan terpadu',
@@ -718,30 +670,56 @@ function toggleTheme(){
 function logout(){ if (!confirm('Keluar?')) return; Session.clear(); try{sessionStorage.clear();}catch(_){} location.replace('loginApp.html'); }
 function reloadPage(){ location.reload(); }
 
+/* ============================================================
+   AUTO-SYNC SESSION: lengkapi `instansi` kalau belum ada
+   ============================================================ */
+async function autoSyncSession(){
+  if (!U.username) return;
+  if (Session.hasInstansi()) return;
+  try {
+    const res = await apiForm({ action:'syncSession', username: U.username });
+    if (res.ok && res.data){
+      Session.patch(res.data);
+      if (res.data.instansi) U.instansi = res.data.instansi;
+      if (res.data.jabatan)  U.jabatan  = res.data.jabatan;
+      console.log('[SYNC] session dilengkapi:', res.data);
+    }
+  } catch(err){
+    console.warn('[SYNC] gagal:', err.message);
+  }
+}
+
+/* ============================================================
+   INIT — PARALEL (hemat 3-5 detik)
+   ============================================================ */
 async function initApp(){
   initTheme();
   if (!U.username){ location.replace('loginApp.html'); return; }
+
   try {
-    const res = await apiPusat({ action:'getUsers' });
-    ALL_PEGAWAI = (res.data || []).filter(p => String(p.STATUS_AKUN||'AKTIF').toUpperCase() === 'AKTIF');
-    
-    // Buat list instansi unik
+    // Paralel: getUsers + getMasterKasus + formList
+    const [usersRes, kasusRes, formsRes] = await Promise.all([
+      apiPusat({ action:'getUsers' }).catch(() => ({ data: [] })),
+      apiForm({ action:'getMasterKasus' }).catch(() => ({ data: [] })),
+      apiForm({ action:'formList', username: U.username, onlyPublished: !IS_ADMIN, instansi: U.instansi })
+    ]);
+
+    ALL_PEGAWAI = (usersRes.data || []).filter(p => String(p.STATUS_AKUN||'AKTIF').toUpperCase() === 'AKTIF');
     const setI = {};
     ALL_PEGAWAI.forEach(p => { if (p.INSTANSI) setI[p.INSTANSI] = true; });
     ALL_INSTANSI = Object.keys(setI).sort();
-
-    try {
-      const rk = await apiForm({ action:'getMasterKasus' });
-      MASTER_KASUS = rk.data || [];
-    } catch(_){}
+    MASTER_KASUS = kasusRes.data || [];
+    ALL_FORMS = formsRes.data || [];
 
     $('userInfo').innerHTML = '<strong>' + esc(U.nama || U.username) + '</strong>'
+      + (U.instansi ? ' &middot; ' + esc(U.instansi) : '')
       + ' &middot; <span style="color:var(--primary);font-weight:700">' + esc(IS_ADMIN ? 'Admin' : 'User') + '</span>';
     $('loading').style.display = 'none';
     $('mainContent').style.display = 'block';
 
     if (IS_ADMIN){ $('btnAdd').style.display='inline-flex'; $('tabLogBtn').style.display='flex'; }
-    await loadForms();
+    $('totalForm').textContent = ALL_FORMS.length + ' form';
+    renderGroupedForms();
   } catch (err){
     $('loading').style.display = 'none';
     $('loading').innerHTML = '<div style="color:var(--danger);text-align:center;padding:20px">Gagal memuat: ' + esc(err.message) + '</div>';
@@ -758,7 +736,7 @@ function switchMainTab(tab){
 
 async function loadForms(){
   try {
-    const res = await apiForm({ action:'formList', username: U.username, onlyPublished: !IS_ADMIN });
+    const res = await apiForm({ action:'formList', username: U.username, onlyPublished: !IS_ADMIN, instansi: U.instansi });
     ALL_FORMS = res.data || [];
     $('totalForm').textContent = ALL_FORMS.length + ' form';
     renderGroupedForms();
@@ -767,17 +745,19 @@ async function loadForms(){
   }
 }
 
+/* ============================================================
+   RENDER DAFTAR FORM + ATURAN AKSES
+   ============================================================ */
 function renderGroupedForms(){
   const q = ($('search').value || '').toLowerCase().trim();
   const data = ALL_FORMS.filter(f => !q || String(f.JUDUL||'').toLowerCase().includes(q));
-  
+
   if (!data.length){
     $('formGroupedList').innerHTML = '<div class="empty"><div class="ico">📝</div><h3>Belum ada form</h3>'
       + '<p>' + (IS_ADMIN ? 'Klik "Buat Form Baru" untuk mulai.' : 'Belum ada form tersedia.') + '</p></div>';
     return;
   }
 
-  // Kelompokkan berdasarkan PJ Jabatan + Instansi
   const groups = {};
   data.forEach(f => {
     const jab = f.PJ_INFO && f.PJ_INFO.jabatan ? f.PJ_INFO.jabatan : 'Tanpa Jabatan';
@@ -787,7 +767,6 @@ function renderGroupedForms(){
     groups[key].forms.push(f);
   });
 
-  // Sort groups based on hierarchy
   const sortedGroups = Object.values(groups).sort((a, b) => {
     if (a.weight !== b.weight) return a.weight - b.weight;
     return a.instansi.localeCompare(b.instansi);
@@ -800,16 +779,16 @@ function renderGroupedForms(){
     html += '<div class="group-head" onclick="toggleGroup(\'group_'+idx+'\')">';
     html += '<div class="g-title"><span class="g-arrow">▼</span> '+gTitle+'</div>';
     html += '<div class="g-meta">'+g.forms.length+' form</div>';
-    html += '</div>';
-    html += '<div class="group-body">';
-    
+    html += '</div><div class="group-body">';
+
     g.forms.forEach(f => {
-      const thumb = f.THUMBNAIL_URL ? '<img src="'+esc(driveImg(f.THUMBNAIL_URL,200))+'" alt=""/>' : '📝';
+      const thumb = f.THUMBNAIL_URL
+        ? '<img loading="lazy" src="'+esc(driveImg(f.THUMBNAIL_URL,200))+'" alt=""/>'
+        : '📝';
       const statusBadge = String(f.STATUS).toUpperCase() === 'PUBLISHED'
         ? '<span class="badge pub">● Published</span>' : '<span class="badge draft">● Draft</span>';
       const verifBadge = f.BUTUH_VERIFIKASI ? '<span class="badge verif">✓ Butuh Verifikasi</span>' : '';
-      
-      // Status Verifikasi (dinamis)
+
       let vStat = '';
       const sum = f.SUBMISSION_SUMMARY;
       if (sum && sum.total > 0) {
@@ -822,21 +801,43 @@ function renderGroupedForms(){
       }
 
       const pjInfo = f.PJ_INFO ? `<b>PJ:</b> ${esc(f.PJ_INFO.nama)} (${esc(f.PJ_INFO.jabatan||'-')})` : '';
+      const creatorBadge = f.IS_CREATOR ? '<span class="badge creator">👑 Pembuat</span>' : '';
 
-      const actions = IS_ADMIN
-        ? '<button class="btn btn-secondary btn-sm btn-icon" title="Edit" onclick="event.stopPropagation();editForm(\''+esc(f.ID)+'\')">✏️</button>'
-          + (String(f.STATUS).toUpperCase()==='DRAFT' ? '<button class="btn btn-success btn-sm btn-icon" title="Publish" onclick="event.stopPropagation();publishForm(\''+esc(f.ID)+'\')">📢</button>' : '')
-          + '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>'
-          + '<button class="btn btn-danger btn-sm btn-icon" title="Hapus" onclick="event.stopPropagation();openDelete(\''+esc(f.ID)+'\')">🗑️</button>'
-        : '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openFill(\''+esc(f.ID)+'\')">📝 Isi</button>'
-          + '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>';
+      // ATURAN AKSES:
+      // - Admin pembuat: Edit, Publish (draft), Hapus, Lihat Data, Isi (jika CAN_INPUT)
+      // - Admin lain: Hanya Lihat Data, + Isi jika CAN_INPUT (instansi cocok)
+      // - User biasa: Isi (jika CAN_INPUT), Lihat Data
+      let actions = '';
+      if (IS_ADMIN) {
+        if (f.IS_CREATOR) {
+          actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Edit" onclick="event.stopPropagation();editForm(\''+esc(f.ID)+'\')">✏️</button>';
+          if (String(f.STATUS).toUpperCase()==='DRAFT') {
+            actions += '<button class="btn btn-success btn-sm btn-icon" title="Publish" onclick="event.stopPropagation();publishForm(\''+esc(f.ID)+'\')">📢</button>';
+          }
+        }
+        if (f.CAN_INPUT && String(f.STATUS).toUpperCase()==='PUBLISHED') {
+          actions += '<button class="btn btn-primary btn-sm" title="Isi" onclick="event.stopPropagation();openFill(\''+esc(f.ID)+'\')">📝 Isi</button>';
+        }
+        actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>';
+        if (f.IS_CREATOR) {
+          actions += '<button class="btn btn-danger btn-sm btn-icon" title="Hapus" onclick="event.stopPropagation();openDelete(\''+esc(f.ID)+'\')">🗑️</button>';
+        }
+      } else {
+        if (f.CAN_INPUT && String(f.STATUS).toUpperCase()==='PUBLISHED') {
+          actions += '<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openFill(\''+esc(f.ID)+'\')">📝 Isi</button>';
+        }
+        actions += '<button class="btn btn-secondary btn-sm btn-icon" title="Lihat Data" onclick="event.stopPropagation();openDataForm(\''+esc(f.ID)+'\')">📊</button>';
+      }
 
-      html += '<div class="form-card" onclick="'+(String(f.STATUS).toUpperCase()==='PUBLISHED' && !IS_ADMIN ? 'openFill(\''+esc(f.ID)+'\')' : 'openDataForm(\''+esc(f.ID)+'\')')+'">'
+      const clickAction = (String(f.STATUS).toUpperCase()==='PUBLISHED' && f.CAN_INPUT)
+        ? 'openFill(\''+esc(f.ID)+'\')' : 'openDataForm(\''+esc(f.ID)+'\')';
+
+      html += '<div class="form-card" onclick="'+clickAction+'">'
         + '<div class="thumb">'+thumb+'</div>'
         + '<div class="info"><h3>'+esc(f.JUDUL)+'</h3>'
           + '<div class="meta"><span>🏢 '+esc(f.INSTANSI_TARGET||'—')+'</span><span>📄 '+(f.FIELDS?f.FIELDS.length:0)+' field</span></div>'
           + '<div class="meta" style="color:var(--text-2)">'+pjInfo+'</div>'
-          + '<div class="badges" style="margin-top:10px">'+statusBadge+verifBadge+vStat+'</div></div>'
+          + '<div class="badges" style="margin-top:10px">'+statusBadge+verifBadge+vStat+creatorBadge+'</div></div>'
         + '<div class="actions">'+actions+'</div></div>';
     });
     html += '</div></div>';
@@ -849,8 +850,11 @@ function toggleGroup(id) {
   if (el) el.classList.toggle('collapsed');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  // Sync session dulu (kalau belum ada instansi)
+  await autoSyncSession();
   initApp();
+
   $('search').addEventListener('input', renderGroupedForms);
   $('thumbInput').addEventListener('change', async (e)=>{
     const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -873,7 +877,6 @@ function openFormBuilder(){
   $('thumbPrev').innerHTML='🖼️'; $('thumbPrev').classList.remove('filled');
   $('thumbInfo').textContent='Belum ada gambar. Maks 2 MB.'; $('thumbInput').value='';
 
-  // Opsi Instansi (termasuk Semua)
   let instOpts = '<option value="">— Pilih Instansi —</option>'
     + '<option value="Semua Instansi" style="font-weight:bold;color:var(--primary)">★ Semua Instansi</option>'
     + '<option value="Semua Kelurahan" style="font-weight:bold;color:var(--primary)">★ Semua Kelurahan</option>';
@@ -897,9 +900,8 @@ function onInstansiChange(){
   $('verifWrap').style.display = 'block';
   const isKec = /kecamatan/i.test(inst);
   const isSemua = inst.includes('Semua');
-  
   if (isSemua) {
-    $('verif2Info').innerHTML = 'Verifikator 2 & 3 akan <b>dikunci otomatis</b> mengikuti instansi user pengisi (Lurah / Camat).';
+    $('verif2Info').innerHTML = 'Verifikator 2 & 3 akan <b>dikunci otomatis</b> mengikuti instansi user pengisi.';
   } else if (isKec){
     $('verif2Info').innerHTML = 'Verifikator 2: Camat (terkunci otomatis).';
   } else {
@@ -1014,40 +1016,46 @@ async function saveForm(mode){
 }
 
 async function editForm(id){
-  try {
-    const res = await apiForm({ action:'formGet', username: U.username, id });
-    const f = res.data;
-    BUILDER_MODE='edit'; BUILDER_ID=id;
-    BUILDER_FIELDS = (f.FIELDS||[]).map(x=>({
-      LABEL:x.LABEL, TIPE:x.TIPE, WAJIB:!!x.WAJIB, OPSI:x.OPSI||'',
-      UPLOAD_TIPE:x.UPLOAD_TIPE||'foto', UPLOAD_MAX_FILE:x.UPLOAD_MAX_FILE||10,
-      PETA_CFG: x.PETA_CFG || { alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false }
-    }));
-    BUILDER_THUMB_URL = f.THUMBNAIL_URL || ''; BUILDER_THUMB_FILE = null;
-    $('builderIcon').textContent = '✏️';
-    $('builderTitle').textContent = 'Edit Form';
-    $('bJudul').value = f.JUDUL||''; $('bDeskripsi').value = f.DESKRIPSI||'';
-    $('bButuhVerif').value = f.BUTUH_VERIFIKASI ? '1' : '0';
-    $('thumbPrev').innerHTML = BUILDER_THUMB_URL ? '<img src="'+esc(driveImg(BUILDER_THUMB_URL,200))+'"/>' : '🖼️';
-    $('thumbPrev').classList.toggle('filled', !!BUILDER_THUMB_URL);
-    $('thumbInfo').textContent = BUILDER_THUMB_URL ? '✓ Thumbnail saat ini' : 'Belum ada gambar';
-    
-    let instOpts = '<option value="">— Pilih Instansi —</option>'
-      + '<option value="Semua Instansi" '+(f.INSTANSI_TARGET==='Semua Instansi'?'selected':'')+'>★ Semua Instansi</option>'
-      + '<option value="Semua Kelurahan" '+(f.INSTANSI_TARGET==='Semua Kelurahan'?'selected':'')+'>★ Semua Kelurahan</option>';
-    ALL_INSTANSI.forEach(i => instOpts += '<option value="'+esc(i)+'" '+(i===f.INSTANSI_TARGET?'selected':'')+'>'+esc(i)+'</option>');
-    $('bInstansi').innerHTML = instOpts;
-    
-    const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.PEGAWAI_PENANGGUNG_JAWAB?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
-    $('bPJ').innerHTML = '<option value="">— Pilih Pegawai —</option>' + buildPegawaiOpts();
-    
-    $('bVerif1').innerHTML = '<option value="">— Pilih Verifikator 1 —</option>'
-      + ALL_PEGAWAI.map(p=>'<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.VERIFIKATOR_1?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
-    
-    onInstansiChange();
-    renderBuilderFields();
-    $('modalBuilder').classList.add('show');
-  } catch (err){ toast('Gagal load form: '+err.message,'error'); }
+  // Pakai cache ALL_FORMS kalau lengkap
+  let f = ALL_FORMS.find(x => String(x.ID) === String(id));
+  if (!f || !Array.isArray(f.FIELDS) || !f.FIELDS.length) {
+    try {
+      const res = await apiForm({ action:'formGet', username: U.username, id });
+      f = res.data;
+      const idx = ALL_FORMS.findIndex(x => String(x.ID) === String(id));
+      if (idx >= 0) ALL_FORMS[idx] = f;
+    } catch (err){ toast('Gagal load form: '+err.message,'error'); return; }
+  }
+  BUILDER_MODE='edit'; BUILDER_ID=id;
+  BUILDER_FIELDS = (f.FIELDS||[]).map(x=>({
+    LABEL:x.LABEL, TIPE:x.TIPE, WAJIB:!!x.WAJIB, OPSI:x.OPSI||'',
+    UPLOAD_TIPE:x.UPLOAD_TIPE||'foto', UPLOAD_MAX_FILE:x.UPLOAD_MAX_FILE||10,
+    PETA_CFG: x.PETA_CFG || { alamat_wajib:true, kejadian_wajib:false, kasus_wajib:false }
+  }));
+  BUILDER_THUMB_URL = f.THUMBNAIL_URL || ''; BUILDER_THUMB_FILE = null;
+  $('builderIcon').textContent = '✏️';
+  $('builderTitle').textContent = 'Edit Form';
+  $('bJudul').value = f.JUDUL||''; $('bDeskripsi').value = f.DESKRIPSI||'';
+  $('bButuhVerif').value = f.BUTUH_VERIFIKASI ? '1' : '0';
+  $('thumbPrev').innerHTML = BUILDER_THUMB_URL ? '<img src="'+esc(driveImg(BUILDER_THUMB_URL,200))+'"/>' : '🖼️';
+  $('thumbPrev').classList.toggle('filled', !!BUILDER_THUMB_URL);
+  $('thumbInfo').textContent = BUILDER_THUMB_URL ? '✓ Thumbnail saat ini' : 'Belum ada gambar';
+
+  let instOpts = '<option value="">— Pilih Instansi —</option>'
+    + '<option value="Semua Instansi" '+(f.INSTANSI_TARGET==='Semua Instansi'?'selected':'')+'>★ Semua Instansi</option>'
+    + '<option value="Semua Kelurahan" '+(f.INSTANSI_TARGET==='Semua Kelurahan'?'selected':'')+'>★ Semua Kelurahan</option>';
+  ALL_INSTANSI.forEach(i => instOpts += '<option value="'+esc(i)+'" '+(i===f.INSTANSI_TARGET?'selected':'')+'>'+esc(i)+'</option>');
+  $('bInstansi').innerHTML = instOpts;
+
+  const buildPegawaiOpts = () => ALL_PEGAWAI.map(p => '<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.PEGAWAI_PENANGGUNG_JAWAB?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+  $('bPJ').innerHTML = '<option value="">— Pilih Pegawai —</option>' + buildPegawaiOpts();
+
+  $('bVerif1').innerHTML = '<option value="">— Pilih Verifikator 1 —</option>'
+    + ALL_PEGAWAI.map(p=>'<option value="'+esc(p.NAMA_LENGKAP)+'" '+(p.NAMA_LENGKAP===f.VERIFIKATOR_1?'selected':'')+'>'+esc(p.NAMA_LENGKAP)+' — '+esc(p.JABATAN||'')+' ('+esc(p.INSTANSI||'')+')</option>').join('');
+
+  onInstansiChange();
+  renderBuilderFields();
+  $('modalBuilder').classList.add('show');
 }
 
 async function publishForm(id){
@@ -1069,13 +1077,20 @@ async function confirmDelete(){
 
 /* ===== ISI FORM ===== */
 async function openFill(id){
-  try {
-    const res = await apiForm({ action:'formGet', username:U.username, id });
-    FILL_FORM = res.data; FILL_FILES = {}; FILL_PETA = {};
-    $('fillTitle').textContent = FILL_FORM.JUDUL;
-    renderFillForm();
-    $('modalFill').classList.add('show');
-  } catch (err){ toast('Gagal load form: '+err.message,'error'); }
+  // Pakai cache ALL_FORMS → instan kalau FIELDS sudah lengkap
+  let f = ALL_FORMS.find(x => String(x.ID) === String(id));
+  if (!f || !Array.isArray(f.FIELDS) || !f.FIELDS.length) {
+    try {
+      const res = await apiForm({ action:'formGet', username:U.username, id, skipUsers:true });
+      f = res.data;
+      const idx = ALL_FORMS.findIndex(x => String(x.ID) === String(id));
+      if (idx >= 0) ALL_FORMS[idx] = f;
+    } catch (err){ toast('Gagal load form: '+err.message,'error'); return; }
+  }
+  FILL_FORM = f; FILL_FILES = {}; FILL_PETA = {};
+  $('fillTitle').textContent = FILL_FORM.JUDUL;
+  renderFillForm();
+  $('modalFill').classList.add('show');
 }
 function closeFill(){ $('modalFill').classList.remove('show'); FILL_FORM=null; }
 
@@ -1117,7 +1132,6 @@ function renderFillForm(){
   }
   $('fillFormBody').innerHTML = html;
 
-  // init peta setelah render
   setTimeout(() => {
     f.FIELDS.forEach((field, i) => {
       if (field.TIPE === 'peta') initFillPeta(i);
@@ -1130,10 +1144,10 @@ function renderPetaInput(i, field){
   return '<div class="peta-toolbar">'
     + '<button type="button" class="peta-toggle active" id="pt_street_'+i+'" onclick="switchFillPeta('+i+',\'street\')">🗺️ Street</button>'
     + '<button type="button" class="peta-toggle" id="pt_sat_'+i+'" onclick="switchFillPeta('+i+',\'satellite\')">🛰️ Satelit</button>'
-    + '<button type="button" class="peta-toggle" id="pt_loc_'+i+'" onclick="locateMe('+i+')" style="margin-left:auto" title="Gunakan lokasi GPS saat ini">📍 Lokasi Saya</button>'
+    + '<button type="button" class="peta-toggle peta-gps" id="pt_gps_'+i+'" onclick="useMyLocation('+i+')">📍 Lokasi Saya</button>'
     + '</div>'
     + '<div class="peta-map" id="peta_'+i+'"></div>'
-    + '<span class="peta-coord" id="coord_'+i+'">Klik peta atau tekan "📍 Lokasi Saya" untuk memilih titik</span>'
+    + '<span class="peta-coord" id="coord_'+i+'">Klik peta atau tekan 📍 untuk memilih titik</span>'
     + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Alamat / Nama Lokasi '+(cfg.alamat_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
     + '<input id="alamat_'+i+'" placeholder="Contoh: Jl. Melati No. 5"/></div>'
     + '<div style="margin-top:8px"><label style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase">Kejadian '+(cfg.kejadian_wajib?'<span style="color:var(--danger)">*</span>':'')+'</label>'
@@ -1148,81 +1162,74 @@ function initFillPeta(i){
   const el = $('peta_'+i); if (!el || el._leaflet_id) return;
   const map = L.map(el).setView(PEKANBARU_CENTER, 12);
   L.tileLayer(TILE_SAT, { maxZoom: 19, attribution: ATTR_SAT }).addTo(map);
+  let marker = null;
   map.on('click', (e)=>{
-    setPetaPoint(i, e.latlng.lat, e.latlng.lng, false);
+    const lat = e.latlng.lat.toFixed(6);
+    const lng = e.latlng.lng.toFixed(6);
+    if (marker) map.removeLayer(marker);
+    marker = L.marker([lat, lng]).addTo(map);
+    FILL_PETA[i].lat = lat; FILL_PETA[i].lng = lng;
+    const c = $('coord_'+i); if (c) c.textContent = lat + ', ' + lng;
   });
-  el._petaMap = map;
-  el._petaMarker = null;
+  el._petaMap = map; el._petaMarkerRef = { get: () => marker, set: (m) => { marker = m; } };
   setTimeout(()=>map.invalidateSize(), 100);
   const btnSt = $('pt_street_'+i), btnSat = $('pt_sat_'+i);
   if (btnSt) btnSt.classList.remove('active');
   if (btnSat) btnSat.classList.add('active');
 }
 
-/* Set titik peta terpusat (dipakai klik peta & tombol lokasi saya) */
-function setPetaPoint(i, lat, lng, autoAlamat){
-  const el = $('peta_'+i); if (!el || !el._petaMap) return;
-  const map = el._petaMap;
-  lat = Number(lat); lng = Number(lng);
-  if (isNaN(lat) || isNaN(lng)) return;
-
-  if (el._petaMarker) map.removeLayer(el._petaMarker);
-  el._petaMarker = L.marker([lat, lng]).addTo(map);
-  map.setView([lat, lng], Math.max(map.getZoom(), 16));
-
-  if (!FILL_PETA[i]) FILL_PETA[i] = { lat:null, lng:null, alamat:'', kejadian:'', kasus:'' };
-  FILL_PETA[i].lat = lat.toFixed(6);
-  FILL_PETA[i].lng = lng.toFixed(6);
-  const c = $('coord_'+i); if (c) c.textContent = FILL_PETA[i].lat + ', ' + FILL_PETA[i].lng;
-
-  if (autoAlamat) reverseGeocode(i, lat, lng);
-}
-
-/* Ambil lokasi GPS user */
-function locateMe(i){
+/**
+ * 📍 Tombol "Lokasi Saya" — pakai GPS.
+ * Kalau izin ditolak → notif "Izinkan GPS agar presisi…" dan tetap bisa klik manual.
+ */
+function useMyLocation(i){
   if (!navigator.geolocation){
-    toast('Browser tidak mendukung geolokasi','error'); return;
+    toast('Perangkat tidak mendukung GPS. Silakan klik peta manual.','warn');
+    return;
   }
-  const btn = $('pt_loc_'+i);
-  const old = btn ? btn.innerHTML : '';
-  if (btn){ btn.disabled = true; btn.innerHTML = '⏳ Mencari…'; }
+  const btn = $('pt_gps_'+i);
+  if (btn){ btn.textContent = '⏳ Mencari…'; btn.disabled = true; }
 
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      if (btn){ btn.disabled = false; btn.innerHTML = old; }
-      const lat = pos.coords.latitude;
-      const lng = pos.coords.longitude;
-      const acc = Math.round(pos.coords.accuracy || 0);
-      setPetaPoint(i, lat, lng, true);
-      toast('Lokasi ditemukan (±'+acc+' m)','success');
-    },
-    (err) => {
-      if (btn){ btn.disabled = false; btn.innerHTML = old; }
-      let msg = 'Gagal ambil lokasi';
-      if (err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan izin lokasi di browser.';
-      else if (err.code === 2) msg = 'Lokasi tidak tersedia (GPS mati?).';
-      else if (err.code === 3) msg = 'Waktu habis mengambil lokasi. Coba lagi.';
-      toast(msg,'error');
-    },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-  );
-}
-
-/* Reverse geocode (opsional) pakai Nominatim OSM */
-async function reverseGeocode(i, lat, lng){
-  try {
-    const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng+'&accept-language=id';
-    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-    if (!res.ok) return;
-    const j = await res.json();
-    const addr = j.display_name || '';
-    if (addr){
-      const el = $('alamat_'+i);
-      if (el && !el.value.trim()){   // jangan timpa jika user sudah isi manual
-        el.value = addr;
-      }
+  const onSuccess = (pos) => {
+    const lat = pos.coords.latitude.toFixed(6);
+    const lng = pos.coords.longitude.toFixed(6);
+    const acc = Math.round(pos.coords.accuracy || 0);
+    const el = $('peta_'+i);
+    if (el && el._petaMap){
+      const map = el._petaMap;
+      const oldM = el._petaMarkerRef ? el._petaMarkerRef.get() : null;
+      if (oldM) map.removeLayer(oldM);
+      const m = L.marker([lat, lng]).addTo(map);
+      if (el._petaMarkerRef) el._petaMarkerRef.set(m);
+      map.setView([lat, lng], 17);
+      FILL_PETA[i].lat = lat; FILL_PETA[i].lng = lng;
+      const c = $('coord_'+i);
+      if (c) c.textContent = lat + ', ' + lng + (acc ? ' (±'+acc+'m)' : '');
     }
-  } catch(_){ /* diamkan, alamat bisa diisi manual */ }
+    toast('Lokasi GPS terpasang: ' + lat + ', ' + lng + (acc?' (±'+acc+'m)':''), 'success');
+    if (btn){ btn.textContent = '📍 Lokasi Saya'; btn.disabled = false; }
+  };
+
+  const onError = (err) => {
+    let msg = 'Gagal ambil lokasi.';
+    if (err.code === 1) msg = 'Izin GPS ditolak. Izinkan akses lokasi di browser agar presisi. Anda tetap bisa klik peta manual.';
+    else if (err.code === 2) msg = 'Lokasi tidak tersedia. Coba di area terbuka / nyalakan GPS.';
+    else if (err.code === 3) msg = 'Waktu ambil lokasi habis. Coba lagi.';
+    toast(msg, 'warn');
+    // Notif tambahan sesuai permintaan
+    if (err.code === 1){
+      setTimeout(() => {
+        alert('Izinkan GPS agar presisi.\nTekan OK lalu aktifkan izin lokasi di pengaturan browser.');
+      }, 300);
+    }
+    if (btn){ btn.textContent = '📍 Lokasi Saya'; btn.disabled = false; }
+  };
+
+  navigator.geolocation.getCurrentPosition(onSuccess, onError, {
+    enableHighAccuracy: true,
+    timeout: 15000,
+    maximumAge: 0
+  });
 }
 
 function switchFillPeta(i, mode){
@@ -1240,8 +1247,9 @@ function pickFillFile(idx){
   const field = FILL_FORM.FIELDS[idx];
   const input = document.createElement('input');
   input.type = 'file'; input.multiple = true;
-  if (field.UPLOAD_TIPE === 'foto') input.accept = 'image/*';
-  else if (field.UPLOAD_TIPE === 'video') input.accept = 'video/*';
+  // Prioritas: kamera langsung untuk foto (mobile), fallback galeri
+  if (field.UPLOAD_TIPE === 'foto') { input.accept = 'image/*'; input.setAttribute('capture','environment'); }
+  else if (field.UPLOAD_TIPE === 'video') { input.accept = 'video/*'; input.setAttribute('capture','environment'); }
   else if (field.UPLOAD_TIPE === 'pdf') input.accept = 'application/pdf';
   input.onchange = async (e) => {
     const files = Array.from(e.target.files || []);
@@ -1284,7 +1292,7 @@ async function submitFill(){
       p.kejadian = kejEl ? kejEl.value : '';
       p.kasus = kasusEl ? kasusEl.value : '';
       const cfg = field.PETA_CFG || {};
-      if (!p.lat || !p.lng){ toast('Klik peta untuk memilih titik "'+field.LABEL+'"','error'); return; }
+      if (!p.lat || !p.lng){ toast('Klik peta atau tekan 📍 untuk memilih titik "'+field.LABEL+'"','error'); return; }
       if (cfg.alamat_wajib && !p.alamat.trim()){ toast('Alamat "'+field.LABEL+'" wajib','error'); return; }
       if (cfg.kejadian_wajib && !p.kejadian.trim()){ toast('Kejadian "'+field.LABEL+'" wajib','error'); return; }
       if (cfg.kasus_wajib && !p.kasus){ toast('Kasus "'+field.LABEL+'" wajib','error'); return; }
@@ -1310,12 +1318,14 @@ async function submitFill(){
   finally { btn.disabled=false; btn.innerHTML=old; }
 }
 
-/* ===== LIHAT DATA ===== */
+/* ===== LIHAT DATA (paralel) ===== */
 async function openDataForm(id){
   try {
-    const fRes = await apiForm({ action:'formGet', username:U.username, id });
+    const [fRes, sRes] = await Promise.all([
+      apiForm({ action:'formGet', username:U.username, id }),
+      apiForm({ action:'submissionList', username: U.username, form_id: id })
+    ]);
     const form = fRes.data;
-    const sRes = await apiForm({ action:'submissionList', username: U.username, form_id: id });
     const subs = sRes.data || [];
     $('dataTitle').textContent = 'Data: ' + form.JUDUL;
     CURRENT_FORM = form;
@@ -1526,7 +1536,7 @@ function printReport(){
     const cells = tr.querySelectorAll('td');
     let row = '<tr>';
     cells.forEach((td, idx) => {
-      if (idx === cells.length-1) return; // skip Aksi
+      if (idx === cells.length-1) return;
       row += '<td>' + td.innerHTML + '</td>';
     });
     row += '</tr>';
@@ -1542,8 +1552,7 @@ function printReport(){
     + 'th,td{border:1px solid #bbb;padding:5px 6px;vertical-align:top}'
     + 'th{background:#e8eaf6;text-align:left}'
     + '@media print{body{margin:12mm}.no-print{display:none}}'
-    + '.btn{position:fixed;top:16px;right:16px;background:#4f46e5;color:#fff;border:none;'
-    + 'padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}'
+    + '.btn{position:fixed;top:16px;right:16px;background:#4f46e5;color:#fff;border:none;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}'
     + '</style></head><body>'
     + '<button class="btn no-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>'
     + '<div class="head"><h1>LAPORAN '+esc(String(form.JUDUL).toUpperCase())+'</h1>'
@@ -1593,14 +1602,13 @@ window.editForm=editForm; window.publishForm=publishForm; window.openDelete=open
 window.closeDelete=closeDelete; window.confirmDelete=confirmDelete;
 window.onButuhVerifChange=onButuhVerifChange; window.openFill=openFill; window.closeFill=closeFill;
 window.pickFillFile=pickFillFile; window.removeFillFile=removeFillFile; window.submitFill=submitFill;
-window.switchFillPeta=switchFillPeta; window.openDataForm=openDataForm; window.closeData=closeData;
+window.switchFillPeta=switchFillPeta; window.useMyLocation=useMyLocation;
+window.openDataForm=openDataForm; window.closeData=closeData;
 window.openDetailSub=openDetailSub; window.closeDetailSub=closeDetailSub; window.quickVerify=quickVerify;
 window.deleteSubmission=deleteSubmission; window.openPetaFull=openPetaFull;
 window.openPetaFromData=openPetaFromData; window.switchPetaFullLayer=switchPetaFullLayer;
 window.closePeta=closePeta; window.printReport=printReport; window.loadLog=loadLog;
 window.toggleGroup=toggleGroup;
-/* FITUR BARU: Lokasi Saya */
-window.locateMe=locateMe; window.setPetaPoint=setPetaPoint;
 </script>
 </body>
 </html>

@@ -285,25 +285,45 @@
 /* ============================================================
    KONFIGURASI
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzIBLzWZEQkjvvq9aDH-RybDEYQ2VdunObNrI-Qcqskj1jq9p4kiqnxrOTwC9DrqNs_Vg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyvnjpVFOPbYwwLflav5CnbfkFVpBmh1OmxIuQy6HeL_bRXdPOCkTr2nJmlVCNpTKAKwQ/exec';
 
 /* ============================================================
-   SESSION
+   SESSION — reader toleran (konsisten dgn guard di halaman lain)
    ============================================================ */
 const Session = (function(){
-  const KEY='app_session_v1';
+  const KEY = 'app_session_v1';
+
+  function _expiryMs(obj){
+    if (!obj || !obj.expiresAt) return null;
+    const n = Number(obj.expiresAt);
+    if (!isNaN(n) && n > 0) return n < 1e12 ? n * 1000 : n; // detik → ms
+    const d = Date.parse(obj.expiresAt);
+    return isNaN(d) ? null : d;
+  }
+
   function _read(){
     try {
-      const raw=localStorage.getItem(KEY); if(!raw) return null;
-      const obj=JSON.parse(raw);
-      if(!obj||!obj.data||!obj.data.username){ localStorage.removeItem(KEY); return null; }
-      if(obj.mode==='short'&&obj.expiresAt&&Date.now()>obj.expiresAt){ localStorage.removeItem(KEY); return null; }
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.data || !obj.data.username) return null;
+
+      const expMs = _expiryMs(obj);
+      if (expMs !== null && Date.now() > expMs) {
+        // benar-benar expired → hapus
+        localStorage.removeItem(KEY);
+        return null;
+      }
       return obj;
-    } catch(_){ localStorage.removeItem(KEY); return null; }
+    } catch(_){
+      // JSON rusak → JANGAN hapus, biarkan user login ulang
+      return null;
+    }
   }
+
   return {
-    get(f){ const s=_read(); return s ? (s.data[f] != null ? s.data[f] : null) : null; },
-    mode(){ const s=_read(); return s ? s.mode : null; },
+    get(f){ const s = _read(); return s ? (s.data[f] != null ? s.data[f] : null) : null; },
+    mode(){ const s = _read(); return s ? s.mode : null; },
     clear(){ localStorage.removeItem(KEY); }
   };
 })();

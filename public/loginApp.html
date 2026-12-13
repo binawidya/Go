@@ -184,16 +184,18 @@
 /* ============================================================
    KONFIGURASI
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzIBLzWZEQkjvvq9aDH-RybDEYQ2VdunObNrI-Qcqskj1jq9p4kiqnxrOTwC9DrqNs_Vg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyvnjpVFOPbYwwLflav5CnbfkFVpBmh1OmxIuQy6HeL_bRXdPOCkTr2nJmlVCNpTKAKwQ/exec';
+/* URL backend form (untuk sync session instansi) */
+const API_URL_FORM = 'https://script.google.com/macros/s/AKfycbytSsY-e45OuEd3GUqbp3MkcPjrFhaODcTH1WQX6fagJscWYWcelKSSvmpPmlhWCRtGOA/exec';
 
 /* ============================================================
-   SESSION (harus identik dgn dashboard)
+   SESSION — versi v2 (tambah instansi)
    ============================================================ */
 const Session = (function () {
   const KEY = 'app_session_v1';
   const SHORT_TTL = 60 * 60 * 1000;
   const FIELDS = ['nama_user','username','email','role','id_user',
-    'jabatan','kategori','wilayah','no_hp','foto_profil'];
+    'jabatan','kategori','wilayah','no_hp','foto_profil','instansi'];
   function _write(obj){ try{ localStorage.setItem(KEY, JSON.stringify(obj)); }catch(e){} }
   return {
     set(data, mode){
@@ -203,6 +205,33 @@ const Session = (function () {
       _write({ data: clean, mode,
         expiresAt: (mode === 'short') ? (Date.now() + SHORT_TTL) : null,
         createdAt: Date.now() });
+    },
+    get(f){
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return null;
+        const o = JSON.parse(raw);
+        return o && o.data ? (o.data[f] != null ? o.data[f] : null) : null;
+      } catch(_) { return null; }
+    },
+    hasInstansi(){
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return false;
+        const o = JSON.parse(raw);
+        return !!(o && o.data && o.data.instansi && String(o.data.instansi).trim());
+      } catch(_) { return false; }
+    },
+    /** Tambal field yang belum ada tanpa menghapus session. */
+    patch(partial){
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return;
+        const o = JSON.parse(raw);
+        if (!o || !o.data) return;
+        Object.keys(partial||{}).forEach(k => { o.data[k] = String(partial[k] == null ? '' : partial[k]); });
+        _write(o);
+      } catch(_){}
     },
     clear(){ localStorage.removeItem(KEY); }
   };
@@ -236,6 +265,20 @@ async function api(payload){
   try { json = JSON.parse(text); }
   catch(_){ throw new Error('Respon backend bukan JSON: ' + text.slice(0,120)); }
   if (json.ok === false || json.success === false) throw new Error(json.error || json.message || 'Gagal');
+  return json;
+}
+
+async function apiForm(payload){
+  const res = await fetch(API_URL_FORM, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+  });
+  const text = await res.text();
+  let json;
+  try { json = JSON.parse(text); }
+  catch(_){ throw new Error('Respon backend form bukan JSON: ' + text.slice(0,120)); }
+  if (json.ok === false) throw new Error(json.error || 'Gagal');
   return json;
 }
 
@@ -278,6 +321,24 @@ async function loadBrand(){
 }
 
 /* ============================================================
+   AUTO-SYNC SESSION: kalau session lama belum punya instansi
+   → ambil dari backend form (syncSession)
+   ============================================================ */
+async function autoSyncSession(username){
+  if (!username) return;
+  if (Session.hasInstansi()) return; // sudah ada, tidak perlu
+  try {
+    const res = await apiForm({ action:'syncSession', username });
+    if (res.ok && res.data){
+      Session.patch(res.data);
+      console.log('[SYNC] session dilengkapi:', res.data);
+    }
+  } catch(err){
+    console.warn('[SYNC] gagal:', err.message);
+  }
+}
+
+/* ============================================================
    LOGIN
    ============================================================ */
 async function doLogin(e){
@@ -285,7 +346,7 @@ async function doLogin(e){
   hideMsg();
 
   const username = $('username').value.trim();
-  const password = $('password').value;  // jangan trim password (spasi bisa valid)
+  const password = $('password').value;
   const remember = $('rememberMe').checked;
 
   if (!username){ showMsg('Username wajib diisi','error'); $('username').focus(); return; }
@@ -299,7 +360,6 @@ async function doLogin(e){
   try {
     const res = await api({ action:'login', username, password });
 
-    // Map respons backend -> format Session
     const d = res.data || {};
     const payload = {
       username:    d.USERNAME     || username,
@@ -311,10 +371,10 @@ async function doLogin(e){
       kategori:    d.STATUS_AKUN  || '',
       wilayah:     d.WILAYAH      || '',
       no_hp:       d.NO_HP        || '',
-      foto_profil: d.FOTO_PROFIL  || ''
+      foto_profil: d.FOTO_PROFIL  || '',
+      instansi:    d.INSTANSI     || ''
     };
 
-    // Normalisasi role agar cocok dgn dashboard ('Admin'/'User')
     const r = String(payload.role || '').toLowerCase();
     payload.role = (r === 'admin') ? 'Admin' : 'User';
 
@@ -335,26 +395,37 @@ async function doLogin(e){
 /* ============================================================
    INIT
    ============================================================ */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   $('year').textContent = new Date().getFullYear();
 
-  // Kalau sesi masih valid, langsung lempar ke dashboard
+  // Cek session yang ada
   try {
     const raw = localStorage.getItem('app_session_v1');
     if (raw){
       const s = JSON.parse(raw);
-      const valid = s && s.data && s.data.username &&
-        (s.mode === 'long' || !s.expiresAt || Date.now() <= s.expiresAt);
-      if (valid){ location.replace('dashboard_app_binawidya.html'); return; }
-      localStorage.removeItem('app_session_v1');
+      const okUser = s && s.data && s.data.username;
+
+      let expMs = null;
+      if (s && s.expiresAt) {
+        const n = Number(s.expiresAt);
+        if (!isNaN(n) && n > 0) expMs = n < 1e12 ? n * 1000 : n;
+        else { const d = Date.parse(s.expiresAt); if (!isNaN(d)) expMs = d; }
+      }
+      const expired = expMs !== null && Date.now() > expMs;
+
+      if (okUser && !expired){
+        // Lengkapi instansi kalau belum ada, lalu redirect
+        await autoSyncSession(s.data.username);
+        location.replace('dashboard_app_binawidya.html'); return;
+      }
+      if (expired) localStorage.removeItem('app_session_v1');
     }
-  } catch(_){ localStorage.removeItem('app_session_v1'); }
+  } catch(_){ /* biarkan */ }
 
   loadBrand();
   setTimeout(()=> $('username').focus(), 200);
 
-  // Enter di username -> pindah ke password
   $('username').addEventListener('keydown', (e)=>{
     if (e.key === 'Enter'){ e.preventDefault(); $('password').focus(); }
   });
