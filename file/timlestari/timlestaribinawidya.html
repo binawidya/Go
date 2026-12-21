@@ -64,8 +64,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
 ::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
-
-/* ===== APP SHELL ===== */
 .app{display:flex;min-height:100vh}
 .sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:900;transition:var(--t)}
 .sidebar.collapsed{width:var(--sidebar-w-collapsed)}
@@ -95,8 +93,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .sb-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-3)}
 .sb-collapse-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--t)}
 .sb-collapse-btn:hover{background:var(--surface-2);color:var(--text)}
-
-/* ===== MAIN ===== */
 .main{flex:1;margin-left:var(--sidebar-w);transition:var(--t);min-width:0}
 .sidebar.collapsed ~ .main{margin-left:var(--sidebar-w-collapsed)}
 .topbar{position:sticky;top:0;z-index:800;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -114,10 +110,7 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tb-date{font-size:11.5px;font-weight:700;color:var(--text-2);padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;align-items:center;gap:6px}
 .tb-date i{color:var(--gold)}
-
 .content{padding:22px 26px 60px;max-width:1500px}
-
-/* ===== KPI STRIP ===== */
 .kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;display:flex;align-items:center;gap:12px;transition:var(--t);position:relative;overflow:hidden}
 .kpi:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--line-strong)}
@@ -125,23 +118,16 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .kpi-body h3{font-size:21px;font-weight:800;line-height:1;color:var(--text);letter-spacing:-.5px}
 .kpi-body p{font-size:10.5px;color:var(--text-3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
 .kpi::after{content:'';position:absolute;right:-10px;top:-10px;width:60px;height:60px;border-radius:50%;background:currentColor;opacity:.04}
-
-/* ===== TOOLBAR ===== */
 .toolbar{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow-xs)}
 .toolbar select,.toolbar input[type="date"]{padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12px;font-family:inherit;color:var(--text);font-weight:600;transition:var(--t);cursor:pointer}
 .toolbar select:focus,.toolbar input[type="date"]:focus{outline:none;border-color:var(--emerald);background:var(--surface);box-shadow:0 0 0 3px rgba(14,159,110,.12)}
 .toolbar .tb-spacer{flex:1}
 .btn-ghost{padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text-2);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:var(--t)}
 .btn-ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
-.chip-active{background:var(--emerald);color:#fff;border-color:var(--emerald)}
-
-/* ===== SECTION HEAD ===== */
 .sec-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px;gap:10px;flex-wrap:wrap}
 .sec-head h3{font-size:15px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px;letter-spacing:-.2px}
 .sec-head h3 i{color:var(--emerald);font-size:13px}
 .sec-head .count{background:var(--gold-soft);color:var(--gold);font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;border:1px solid rgba(212,160,23,.25)}
-
-/* ===== MONTH ACCORDION ===== */
 .month-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow-xs);transition:var(--t)}
 .month-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;user-select:none;background:linear-gradient(135deg,rgba(11,37,69,.03),rgba(14,159,110,.03));border-bottom:1px solid var(--line);transition:var(--t)}
 .month-head:hover{background:linear-gradient(135deg,rgba(11,37,69,.06),rgba(14,159,110,.06))}
@@ -154,8 +140,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 [data-theme="dark"] .month-head .mh-count{background:var(--emerald)}
 .month-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .month-group.collapsed .month-body{display:none}
-
-/* ===== PREMIUM ROW CARD ===== */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);display:flex;flex-direction:row;overflow:hidden;transition:var(--t);position:relative}
 .card:hover{box-shadow:var(--shadow-md);border-color:var(--line-strong);transform:translateY(-1px)}
 .card.is-holiday::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--warning)}
@@ -180,7 +164,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .cbadge{padding:2px 8px;border-radius:99px;font-size:9.5px;font-weight:800;display:inline-flex;align-items:center;gap:3px;letter-spacing:.2px}
 .cb-libur{background:rgba(225,29,72,.12);color:var(--danger)}
 .cb-rentang{background:rgba(37,99,235,.12);color:var(--info)}
-.cb-gold{background:var(--gold-soft);color:var(--gold)}
 .card-summary{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-2);font-weight:500}
 .card-summary span{display:flex;align-items:center;gap:5px}
 .card-summary i{color:var(--text-3);font-size:10px}
@@ -193,8 +176,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .act-btn.act-qr:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
 .act-btn.act-expand{width:auto;padding:0 12px;gap:5px;font-size:11px;font-weight:700}
 .act-btn.act-expand:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
-
-/* expanded detail */
 .card-detail{display:none;padding:14px 16px;border-top:1px solid var(--line);background:var(--surface-2)}
 .card.expanded{flex-direction:column}
 .card.expanded .card-detail{display:block}
@@ -216,8 +197,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .foto-slider .fbtn{position:absolute;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.55);color:#fff;border:none;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:10px;z-index:3;display:flex;align-items:center;justify-content:center}
 .foto-slider .fbtn.prev{left:4px}.foto-slider .fbtn.next{right:4px}
 .card-mini-map{height:140px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-bottom:6px}
-
-/* ===== CHART DRAWER/PANEL ===== */
 .chart-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;margin-bottom:18px;box-shadow:var(--shadow-sm);display:none}
 .chart-panel.open{display:block;animation:fadeUp .3s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -228,8 +207,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .chart-box{background:var(--surface-2);border-radius:var(--r-md);padding:12px;min-height:220px}
 .chart-box h4{font-size:11.5px;font-weight:800;color:var(--text-2);margin-bottom:8px;text-align:center;font-family:'Plus Jakarta Sans',sans-serif}
 .chart-box canvas{max-height:180px}
-
-/* ===== LOADING / EMPTY ===== */
 .loading-container{display:none;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:var(--text-3)}
 .loading-container.active{display:flex}
 .loader{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--emerald);border-radius:50%;animation:spin .8s linear infinite}
@@ -239,8 +216,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .empty-state i{font-size:48px;opacity:.25;margin-bottom:14px;display:block}
 .empty-state h3{font-size:15px;color:var(--text-2);margin-bottom:5px;font-weight:800}
 .empty-state p{font-size:12px}
-
-/* ===== MODAL & DRAWER ===== */
 .modal{display:none;position:fixed;inset:0;z-index:9999}
 .modal.active{display:block}
 .modal-overlay{position:absolute;inset:0;background:rgba(11,37,69,.5);backdrop-filter:blur(6px);animation:fadeIn .2s ease}
@@ -253,8 +228,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .modal-close{background:none;border:none;font-size:18px;color:var(--text-3);cursor:pointer;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;transition:var(--t)}
 .modal-close:hover{background:var(--surface-2);color:var(--text)}
 .modal-body{padding:20px 22px}
-
-/* DRAWER (form tambah/edit) */
 .drawer{display:none;position:fixed;inset:0;z-index:9999}
 .drawer.active{display:block}
 .drawer-overlay{position:absolute;inset:0;background:rgba(11,37,69,.5);backdrop-filter:blur(6px);animation:fadeIn .2s ease}
@@ -265,7 +238,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .drawer-header h2 i{color:var(--emerald)}
 .drawer-body{flex:1;overflow-y:auto;padding:20px 22px}
 .drawer-footer{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;background:var(--surface)}
-
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .form-row.full-width{grid-template-columns:1fr}
 .form-row.three-col{grid-template-columns:1fr 1fr 1fr}
@@ -294,8 +266,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .jadwal-preview .jadwal-item.libur{color:var(--danger);font-weight:700}
 .jadwal-preview .jadwal-item .hari{font-weight:700}
 .jadwal-preview .jadwal-item .jam{font-family:monospace;font-weight:700;color:var(--emerald)}
-
-/* upload */
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .upload-box{background:var(--surface-2);border-radius:var(--r-sm);padding:10px;border:2px dashed var(--line-strong);transition:var(--t)}
 .upload-box.dragover{border-color:var(--emerald);background:rgba(14,159,110,.06)}
@@ -322,17 +292,24 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .progress-bar{width:100%;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
 .progress-bar .progress-fill{height:100%;background:linear-gradient(90deg,var(--emerald),var(--navy));border-radius:3px;transition:width .3s;width:0%}
 .progress-text{font-size:10.5px;color:var(--text-3);margin-top:4px;text-align:center;font-weight:700}
-
 .map-section{margin:14px 0;padding:12px;background:var(--surface-2);border-radius:9px;border:1px solid var(--line)}
 .map-section h3{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:5px;margin-bottom:8px;font-family:'Plus Jakarta Sans',sans-serif}
 .map-section h3 i{color:var(--emerald)}
+.geocode-row{display:flex;gap:6px;margin-bottom:8px}
+.geocode-row .geocode-input{flex:1;position:relative}
+.geocode-row .geocode-input i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:11px}
+.geocode-row .geocode-input input{padding:8px 11px 8px 30px;border:1.5px solid var(--line);border-radius:9px;font-size:12px;font-family:inherit;background:var(--surface);color:var(--text);width:100%;font-weight:500;transition:var(--t)}
+.geocode-row .geocode-input input:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(14,159,110,.12)}
+.geocode-row .btn-geocode{background:linear-gradient(135deg,var(--emerald),var(--emerald-dark));color:#fff;border:none;padding:8px 14px;border-radius:9px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:var(--t);font-family:'Plus Jakarta Sans',sans-serif}
+.geocode-row .btn-geocode:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(14,159,110,.3)}
+.geocode-row .btn-geocode:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.geocode-row .btn-geocode.loading i{animation:spin .7s linear infinite}
 .map-container{height:220px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px;z-index:1}
 .map-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .map-actions button{background:var(--surface);color:var(--text-2);border:1.5px solid var(--line);padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;transition:var(--t)}
 .map-actions button:hover{background:var(--emerald);color:#fff;border-color:var(--emerald)}
 .map-coords{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .map-coords input{padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:11.5px;font-family:monospace;font-weight:700;background:var(--surface);color:var(--text)}
-
 .btn-cancel{padding:9px 18px;border:1.5px solid var(--line);border-radius:99px;background:transparent;font-weight:700;font-size:12px;cursor:pointer;color:var(--text-2);transition:var(--t);display:inline-flex;align-items:center;gap:6px}
 .btn-cancel:hover{background:var(--surface-2);color:var(--text)}
 .btn-submit{padding:9px 22px;border:none;border-radius:99px;background:linear-gradient(135deg,var(--emerald),var(--emerald-dark));color:#fff;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(14,159,110,.3);transition:var(--t);font-family:'Plus Jakarta Sans',sans-serif}
@@ -341,20 +318,14 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .btn-submit.loading{pointer-events:none}
 .btn-submit .spinner{width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
 .btn-submit.loading .spinner{display:inline-block}
-
-/* toast */
 .toast-container{position:fixed;bottom:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:340px;width:100%}
 .toast{padding:12px 16px;border-radius:12px;color:#fff;font-weight:600;font-size:12px;box-shadow:var(--shadow-lg);animation:slideInRight .35s;display:flex;align-items:center;gap:9px}
 .toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.warning{background:var(--warning)}.toast.info{background:var(--info)}
 .toast.hide{animation:slideOutRight .3s forwards}
 @keyframes slideOutRight{to{opacity:0;transform:translateX(40px)}}
-
-/* share */
 .share-caption{background:var(--surface-2);padding:12px;border-radius:9px;margin:10px 0;font-size:12px;line-height:1.6;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto;border:1px solid var(--line);font-family:monospace}
 .btn-copy{background:var(--info);color:#fff;border:none;padding:9px 16px;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .btn-wa{background:#25D366;color:#fff;border:none;padding:9px 16px;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-
-/* laporan preview */
 .laporan-preview{display:none;position:fixed;inset:0;z-index:99998;background:rgba(11,37,69,.55);backdrop-filter:blur(6px)}
 .laporan-preview.active{display:block}
 .laporan-preview .preview-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:var(--r-lg);width:94%;max-width:920px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);padding:24px}
@@ -374,8 +345,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .laporan-content .footer-laporan .ttd{text-align:center;flex:1}
 .laporan-content .footer-laporan .ttd p{margin:3px 0;font-size:11px}
 .laporan-content .footer-laporan .ttd .nama{font-weight:800;font-size:12px;text-decoration:underline}
-
-/* full preview */
 .full-preview .modal-content{max-width:900px}
 .full-preview .preview-slider{position:relative;height:50vh;background:#000;border-radius:var(--r-sm);overflow:hidden;margin-bottom:14px}
 .full-preview .preview-slider .slides{display:flex;transition:transform .5s;height:100%}
@@ -391,8 +360,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .full-preview .preview-qr .qr-box{width:110px;height:110px;background:#fff;border-radius:8px;padding:6px;box-shadow:var(--shadow-xs);display:flex;align-items:center;justify-content:center}
 .full-preview .preview-qr .qr-info{flex:1;font-size:12px;color:var(--text-2)}
 .full-preview .preview-qr .qr-info strong{display:block;font-size:13px;color:var(--text);margin-bottom:2px}
-
-/* holiday / duplikasi / delete / password */
 .holiday-modal .modal-content{max-width:480px}
 .holiday-modal .modal-body{text-align:center;padding:26px 22px}
 .holiday-modal .holiday-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#D97706,#B45309);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;margin:0 auto 14px}
@@ -400,7 +367,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .holiday-modal p{font-size:12.5px;color:var(--text-2);margin-bottom:14px;line-height:1.5}
 .holiday-modal .holiday-info{background:var(--gold-soft);border:1px solid rgba(212,160,23,.3);border-radius:9px;padding:10px 14px;margin-bottom:14px;font-size:12px;text-align:left;color:var(--text)}
 .holiday-modal .modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-
 .duplikasi-modal .modal-content{max-width:560px}
 .duplikasi-modal .duplikasi-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#2563EB,#1D4ED8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;margin:0 auto 14px}
 .duplikasi-modal h3{font-size:16px;font-weight:800;margin-bottom:6px;text-align:center}
@@ -411,7 +377,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .duplikasi-modal .duplikasi-card .row .label{color:var(--text-3);width:100px;flex-shrink:0;font-weight:700}
 .duplikasi-modal .duplikasi-card .row .value{color:var(--text);font-weight:600;flex:1}
 .duplikasi-modal .modal-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-
 .delete-modal .modal-content{max-width:440px}
 .delete-modal .modal-body{text-align:center;padding:26px 22px}
 .delete-modal .delete-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#E11D48,#BE123C);display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;margin:0 auto 14px}
@@ -420,7 +385,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .delete-modal .modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .delete-modal .btn-danger{background:var(--danger);color:#fff;border:none;padding:9px 20px;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .delete-modal .btn-danger:hover{opacity:.9;transform:scale(1.03)}
-
 .password-modal .modal-content{max-width:420px}
 .password-modal .modal-body{padding:26px 22px;text-align:center}
 .password-modal .pw-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--emerald));display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;margin:0 auto 14px}
@@ -432,8 +396,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .password-modal .btn-verify{background:linear-gradient(135deg,var(--emerald),var(--emerald-dark));color:#fff;border:none;padding:10px 22px;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .password-modal .pw-error{color:var(--danger);font-size:11.5px;font-weight:700;margin-bottom:8px;display:none}
 .password-modal .pw-error.show{display:block}
-
-/* panduan */
 .panduan-modal .modal-content{max-width:720px}
 .panduan-modal .panduan-section{margin-bottom:16px}
 .panduan-modal .panduan-section h3{font-size:14px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
@@ -442,8 +404,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
 .panduan-modal .panduan-section li{font-size:12px;color:var(--text-2);padding:6px 0 6px 24px;position:relative;line-height:1.5}
 .panduan-modal .panduan-section li::before{content:'\f00c';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;left:0;top:6px;color:var(--emerald);font-size:11px}
 .panduan-modal .panduan-section li strong{color:var(--text)}
-
-/* responsive */
 @media(max-width:1024px){
   .sidebar{transform:translateX(-100%);transition:transform .3s}
   .sidebar.mobile-open{transform:translateX(0);box-shadow:var(--shadow-lg)}
@@ -474,12 +434,22 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   .map-coords{grid-template-columns:1fr}
 }
 .mobile-menu-btn{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;align-items:center;justify-content:center;font-size:14px}
+/* ===== PERSONIL INPUT ===== */
+.personil-wrap{display:flex;flex-direction:column;gap:6px}
+.personil-input-row{display:flex;align-items:center;gap:6px}
+.personil-input-row input[type="number"]{flex:1;text-align:center;font-weight:800;font-size:14px;font-family:'Plus Jakarta Sans',sans-serif}
+.personil-input-row .unit{font-size:11px;font-weight:700;color:var(--text-3);white-space:nowrap}
+.personil-input-row input[type="number"]::-webkit-outer-spin-button,
+.personil-input-row input[type="number"]::-webkit-inner-spin-button{opacity:1}
+.hari-libur-toggle{display:flex;align-items:center;gap:8px;padding:8px 11px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface-2);cursor:pointer;transition:var(--t);font-size:11.5px;font-weight:700;color:var(--text-2);user-select:none}
+.hari-libur-toggle:hover{border-color:var(--warning);background:rgba(217,119,6,.06)}
+.hari-libur-toggle input[type="checkbox"]{width:16px;height:16px;accent-color:var(--warning);cursor:pointer;margin:0;flex-shrink:0}
+.hari-libur-toggle.checked{background:rgba(217,119,6,.1);border-color:var(--warning);color:var(--warning)}
 </style>
 </head>
 <body>
 
 <div class="app">
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sb-brand">
       <div class="sb-logo"><img src="https://binawidya.github.io/Go/assets/metatag/timlestaribinawidya.png" alt="Logo"></div>
@@ -506,7 +476,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
     </div>
   </aside>
 
-  <!-- MAIN -->
   <div class="main">
     <header class="topbar">
       <div class="tb-left" style="display:flex;align-items:center;gap:12px">
@@ -530,7 +499,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
     </header>
 
     <div class="content">
-      <!-- KPI STRIP -->
       <div class="kpi-strip">
         <div class="kpi"><div class="kpi-icon" style="background:linear-gradient(135deg,#0B2545,#13315C)"><i class="fas fa-tasks"></i></div><div class="kpi-body"><h3 id="totalData">0</h3><p>Total Data</p></div></div>
         <div class="kpi"><div class="kpi-icon" style="background:linear-gradient(135deg,#2563EB,#1D4ED8)"><i class="fas fa-clock"></i></div><div class="kpi-body"><h3 id="totalMenunggu">0</h3><p>Menunggu</p></div></div>
@@ -540,7 +508,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
         <div class="kpi"><div class="kpi-icon" style="background:linear-gradient(135deg,#D4A017,#B45309)"><i class="fas fa-calendar-day"></i></div><div class="kpi-body"><h3 id="totalHariIni">0</h3><p>Hari Ini</p></div></div>
       </div>
 
-      <!-- CHART PANEL -->
       <div class="chart-panel" id="chartSection">
         <div class="chart-panel-head">
           <h3><i class="fas fa-chart-pie"></i> Statistik & Grafik</h3>
@@ -554,7 +521,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
         </div>
       </div>
 
-      <!-- TOOLBAR -->
       <div class="toolbar">
         <select id="filterStatus">
           <option value="">Semua Status</option>
@@ -584,7 +550,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- DRAWER FORM -->
 <div class="drawer" id="dataModal">
   <div class="drawer-overlay"></div>
   <div class="drawer-panel">
@@ -643,15 +608,18 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
             <select id="namaKoordinator" required><option value="">Pilih Koordinator</option></select>
           </div>
           <div class="form-group">
-            <label for="jumlahPersonil"><i class="fas fa-users"></i> Jumlah Personil <span class="required">*</span></label>
-            <select id="jumlahPersonil" required>
-              <option value="">Pilih Jumlah</option>
-              <option value="0">0 (Hari Libur)</option>
-              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-              <option value="7">7</option><option value="8">8</option><option value="9">9</option>
-              <option value="10">10</option>
-            </select>
+            <label><i class="fas fa-users"></i> Jumlah Personil <span class="required">*</span></label>
+            <div class="personil-wrap">
+              <div class="personil-input-row">
+                <input type="number" id="jumlahPersonil" min="1" max="15" step="1" placeholder="1–15" inputmode="numeric" required>
+                <span class="unit">orang</span>
+              </div>
+              <label class="hari-libur-toggle" id="hariLiburToggle">
+                <input type="checkbox" id="isHariLibur">
+                <span><i class="fas fa-calendar-times"></i> Hari Libur (0 personil)</span>
+              </label>
+            </div>
+            <small class="hint">Isi angka 1–15, atau centang Hari Libur</small>
           </div>
         </div>
         <div class="form-row full-width">
@@ -692,6 +660,13 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
         </div>
         <div class="map-section">
           <h3><i class="fas fa-map-marked-alt"></i> Lokasi & Koordinat</h3>
+          <div class="geocode-row">
+            <div class="geocode-input">
+              <i class="fas fa-search"></i>
+              <input type="text" id="geocodeInput" placeholder="Ketik alamat / nama jalan lalu cari...">
+            </div>
+            <button type="button" class="btn-geocode" id="btnGeocode"><i class="fas fa-location-dot"></i> Cari</button>
+          </div>
           <div class="map-container" id="mapContainer"></div>
           <div class="map-actions">
             <button type="button" id="btnMyLocation"><i class="fas fa-location-arrow"></i> Gunakan Lokasi Saat Ini</button>
@@ -701,7 +676,7 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
             <input type="text" id="latitude" placeholder="Latitude" readonly>
             <input type="text" id="longitude" placeholder="Longitude" readonly>
           </div>
-          <small class="hint" style="display:block;margin-top:6px">Klik peta untuk pin lokasi. Default: Kantor Camat Binawidya.</small>
+          <small class="hint" style="display:block;margin-top:6px">Ketik alamat lalu klik Cari (wilayah Pekanbaru). Atau klik peta / GPS / input manual. Default: Kantor Camat Binawidya.</small>
         </div>
         <div class="upload-grid">
           <div class="upload-box before-box" id="uploadBefore">
@@ -758,7 +733,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- SHARE MODAL -->
 <div class="modal" id="shareModal">
   <div class="modal-overlay"></div>
   <div class="modal-content" style="max-width:600px">
@@ -777,7 +751,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- LAPORAN PREVIEW -->
 <div class="laporan-preview" id="laporanPreview">
   <div class="preview-content">
     <div id="laporanContent" class="laporan-content"></div>
@@ -788,7 +761,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- LAPORAN MODAL -->
 <div class="modal" id="laporanModal">
   <div class="modal-overlay"></div>
   <div class="modal-content" style="max-width:480px">
@@ -825,7 +797,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- FULL PREVIEW -->
 <div class="modal full-preview" id="fullPreviewModal">
   <div class="modal-overlay"></div>
   <div class="modal-content">
@@ -837,7 +808,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- HOLIDAY MODAL -->
 <div class="modal holiday-modal" id="holidayModal">
   <div class="modal-overlay"></div>
   <div class="modal-content">
@@ -855,7 +825,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- DUPLIKASI MODAL -->
 <div class="modal duplikasi-modal" id="duplikasiModal">
   <div class="modal-overlay"></div>
   <div class="modal-content">
@@ -874,7 +843,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- PASSWORD MODAL -->
 <div class="modal password-modal" id="passwordModal">
   <div class="modal-overlay"></div>
   <div class="modal-content">
@@ -892,7 +860,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- DELETE MODAL -->
 <div class="modal delete-modal" id="deleteModal">
   <div class="modal-overlay"></div>
   <div class="modal-content">
@@ -905,7 +872,6 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
   </div>
 </div>
 
-<!-- PANDUAN MODAL -->
 <div class="modal panduan-modal" id="panduanModal">
   <div class="modal-overlay"></div>
   <div class="modal-content">
@@ -922,9 +888,9 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
           <li><strong>Jam</strong> — otomatis menyesuaikan hari. Bisa diubah manual.</li>
           <li><strong>Kelurahan</strong> — pilih dari master. Kecamatan otomatis terisi.</li>
           <li><strong>Luar Binawidya</strong> — pilih "Lainnya (isi manual)" lalu ketik kecamatan & kelurahan.</li>
-          <li><strong>Penanggung Jawab</strong> — auto dari nama lurah. Bisa edit manual.</li>
+          <li><strong>Personil</strong> — isi angka 1–15, atau centang Hari Libur (0 personil).</li>
           <li><strong>Foto</strong> — Before max 5, After max 5.</li>
-          <li><strong>Peta</strong> — klik peta atau gunakan lokasi saat ini.</li>
+          <li><strong>Peta</strong> — ketik alamat lalu Cari (Pekanbaru), atau klik peta / GPS / input manual.</li>
         </ul>
       </div>
       <div class="panduan-section">
@@ -963,7 +929,7 @@ h1,h2,h3,h4,h5,.font-display{font-family:'Plus Jakarta Sans',sans-serif}
    KONFIGURASI
 ============================================================ */
 const CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbxtf_A98T57QKwXatT9MgEbJmb7sQjdw5pR6TexTguLDeEY4VvstPA_zQrGuUh4BFTIvg/exec',
+  API_URL: 'https://script.google.com/macros/s/AKfycbz0eiJrVtoKQhIygpxxygBw4o5-GqsyuHzcauiRp1S8Tl611KcR_dfBikbNsEcwTyaYIQ/exec',
   SPREADSHEET_ID: '1Jrkmjjic-2EBVcLNvXxyA8lMpT_tA_sEvyfRPRUzMAs',
   PAGE_URL: 'https://binawidya.github.io/Go/file/timlestari/timlestaribinawidya.html',
   LOGO_URL: 'https://binawidya.github.io/Go/assets/metatag/timlestaribinawidya.png',
@@ -971,6 +937,7 @@ const CONFIG = {
   MAX_AFTER: 5,
   MAX_FILE_SIZE: 10 * 1024 * 1024,
   MAX_HARI_RENTANG: 7,
+  MAX_PERSONIL: 15,
   DEFAULT_LAT: 0.5071,
   DEFAULT_LNG: 101.4478,
   DEFAULT_JAM: {
@@ -1310,6 +1277,34 @@ function renderCharts(data){
 }
 function getWeekNum(date){const d=new Date(date);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/86400000-3+(w1.getDay()+6)%7)/7)}
 
+/* ===== PERSONIL TOGGLE ===== */
+function isHariLiburChecked(){return $('isHariLibur').checked}
+function applyHariLiburState(){
+  const chk=isHariLiburChecked();
+  const numInput=$('jumlahPersonil');
+  const toggle=document.querySelector('.hari-libur-toggle');
+  if(chk){
+    numInput.value='';
+    numInput.disabled=true;
+    numInput.required=false;
+    toggle.classList.add('checked');
+  }else{
+    numInput.disabled=false;
+    numInput.required=true;
+    toggle.classList.remove('checked');
+  }
+}
+$('isHariLibur').addEventListener('change',applyHariLiburState);
+$('jumlahPersonil').addEventListener('input',function(){
+  let v=this.value;
+  if(v==='')return;
+  let n=parseInt(v);
+  if(isNaN(n))return;
+  if(n<1)n=1;
+  if(n>CONFIG.MAX_PERSONIL)n=CONFIG.MAX_PERSONIL;
+  if(String(n)!==v)this.value=n;
+});
+
 function openModal(data){
   isEditing=!!data;
   holidayConfirmed=false;overrideJam=false;
@@ -1319,6 +1314,7 @@ function openModal(data){
   $('totalHari').disabled=isEditing;
   $('kecamatan').readOnly=true;
   $('kelurahan').disabled=false;
+  $('geocodeInput').value='';
   if(isEditing){
     modalTitle.innerHTML='<i class="fas fa-edit"></i> Edit Data';
     btnSubmit.querySelector('.btn-text').innerHTML='<i class="fas fa-save"></i> Update Data';
@@ -1334,7 +1330,16 @@ function openModal(data){
     $('rt').value=pad3(data.RT);$('rw').value=pad3(data.RW);
     $('kelurahan').value=data.Kelurahan||'';
     $('kecamatan').value=data.Kecamatan||'';
-    $('jumlahPersonil').value=data['Jumlah Personil']||'';
+    const p=parseInt(data['Jumlah Personil']||'0');
+    if(p===0){
+      $('isHariLibur').checked=true;
+      $('jumlahPersonil').value='';
+      applyHariLiburState();
+    }else{
+      $('isHariLibur').checked=false;
+      $('jumlahPersonil').value=p;
+      applyHariLiburState();
+    }
     $('penanggungJawab').value=data['Penanggung Jawab']||'';
     $('keterangan').value=data.Keterangan||'';
     $('alasanLibur').value=data.Alasan_Pekerjaan_Libur||'';
@@ -1355,6 +1360,9 @@ function openModal(data){
     resetUploads();
     $('tanggal').value=formatDateWIB(getTodayWIB());
     $('totalHari').value='1';
+    $('isHariLibur').checked=false;
+    $('jumlahPersonil').value='';
+    applyHariLiburState();
     $('latitude').value=CONFIG.DEFAULT_LAT;$('longitude').value=CONFIG.DEFAULT_LNG;
     updatePJReadonly(true);
     applyDefaultJam();
@@ -1379,6 +1387,52 @@ function initMap(){
   setTimeout(()=>maps.form.invalidateSize(),200);
 }
 function setCoords(lat,lng){$('latitude').value=lat.toFixed(6);$('longitude').value=lng.toFixed(6);if(maps.marker)maps.marker.setLatLng([lat,lng])}
+
+/* ===== GEOCODE ALAMAT ===== */
+async function geocodeAddressFromInput(){
+  const input=$('geocodeInput');
+  const btn=$('btnGeocode');
+  if(!input)return;
+  const addr=(input.value||'').trim();
+  if(!addr){showToast('Ketik alamat terlebih dahulu','warning');return}
+  btn.disabled=true;btn.classList.add('loading');
+  const oldHtml=btn.innerHTML;
+  btn.innerHTML='<i class="fas fa-spinner"></i> Mencari...';
+  try{
+    const res=await apiGet('geocodeAddress',{address:addr});
+    if(res.success){
+      const lat=parseFloat(res.lat);const lng=parseFloat(res.lng);
+      setCoords(lat,lng);
+      if(maps.form){
+        maps.form.setView([lat,lng],16);
+        if(maps.marker)maps.marker.setLatLng([lat,lng]);
+        setTimeout(()=>maps.form.invalidateSize(),150);
+      }
+      showToast('Lokasi ditemukan: '+(res.formattedAddress||addr),'success');
+    }else{
+      setCoords(CONFIG.DEFAULT_LAT,CONFIG.DEFAULT_LNG);
+      if(maps.form){
+        maps.form.setView([CONFIG.DEFAULT_LAT,CONFIG.DEFAULT_LNG],15);
+        if(maps.marker)maps.marker.setLatLng([CONFIG.DEFAULT_LAT,CONFIG.DEFAULT_LNG]);
+      }
+      showToast((res.error||'Alamat tidak ditemukan')+' — pakai lokasi default, silakan pilih manual','warning');
+    }
+  }catch(e){
+    setCoords(CONFIG.DEFAULT_LAT,CONFIG.DEFAULT_LNG);
+    if(maps.form){
+      maps.form.setView([CONFIG.DEFAULT_LAT,CONFIG.DEFAULT_LNG],15);
+      if(maps.marker)maps.marker.setLatLng([CONFIG.DEFAULT_LAT,CONFIG.DEFAULT_LNG]);
+    }
+    showToast('Gagal geocode — pakai lokasi default, silakan pilih manual','error');
+  }finally{
+    btn.disabled=false;btn.classList.remove('loading');btn.innerHTML=oldHtml;
+  }
+}
+$('btnGeocode').addEventListener('click',geocodeAddressFromInput);
+$('geocodeInput').addEventListener('keypress',e=>{
+  if(e.key==='Enter'){e.preventDefault();geocodeAddressFromInput();}
+});
+
 $('btnMyLocation').addEventListener('click',()=>{
   if(!navigator.geolocation){showToast('Geolocation tidak didukung','warning');return}
   navigator.geolocation.getCurrentPosition(pos=>{
@@ -1549,6 +1603,7 @@ dataForm.addEventListener('submit',async function(e){
   const kelVal=$('kelurahan').value;
   const kelName=kelVal==='__manual__'?$('kelurahan').value:kelVal;
   const totalHari=parseInt($('totalHari').value||'1');
+  const personilVal=isHariLiburChecked()?'0':String(parseInt($('jumlahPersonil').value||'0'));
   const formData={
     'Hari/Tanggal':$('tanggal').value,
     'Jam Mulai':$('jamMulai').value,
@@ -1558,7 +1613,7 @@ dataForm.addEventListener('submit',async function(e){
     'RW':pad3($('rw').value),
     'Kelurahan':kelName,
     'Kecamatan':$('kecamatan').value,
-    'Jumlah Personil':$('jumlahPersonil').value,
+    'Jumlah Personil':personilVal,
     'Penanggung Jawab':$('penanggungJawab').value,
     'Koordinator':$('namaKoordinator').value,
     'Keterangan':$('keterangan').value,
@@ -1614,7 +1669,16 @@ function validateForm(){
   if(!$('rw').value)errors.push('RW wajib diisi');
   if(!$('kelurahan').value)errors.push('Kelurahan wajib dipilih');
   if(!$('kecamatan').value)errors.push('Kecamatan wajib diisi');
-  if(!$('jumlahPersonil').value&&$('jumlahPersonil').value!=='0')errors.push('Jumlah Personil wajib dipilih');
+  if(isHariLiburChecked()){
+    // personil = 0 (Hari Libur) — valid
+  } else {
+    const pv=$('jumlahPersonil').value;
+    if(pv==='')errors.push('Jumlah personil wajib diisi');
+    else {
+      const n=parseInt(pv);
+      if(isNaN(n)||n<1||n>CONFIG.MAX_PERSONIL)errors.push('Jumlah personil harus 1–'+CONFIG.MAX_PERSONIL);
+    }
+  }
   if(!$('penanggungJawab').value)errors.push('Penanggung Jawab wajib diisi');
   if(!$('namaKoordinator').value)errors.push('Koordinator wajib dipilih');
   if(holidayConfirmed&&!$('alasanLibur').value)errors.push('Alasan pekerjaan hari libur wajib diisi');
@@ -1793,7 +1857,6 @@ $('btnCopyCaption').addEventListener('click',async()=>{
   catch(e){showToast('Gagal menyalin','error')}
 });
 $('btnShareWA').addEventListener('click',()=>{window.open('https://wa.me/?text='+encodeURIComponent($('shareCaption').textContent),'_blank')});
-
 $('btnLaporan').addEventListener('click',()=>$('laporanModal').classList.add('active'));
 $('laporanModalClose').addEventListener('click',()=>$('laporanModal').classList.remove('active'));
 $('btnLaporanCancel').addEventListener('click',()=>$('laporanModal').classList.remove('active'));
