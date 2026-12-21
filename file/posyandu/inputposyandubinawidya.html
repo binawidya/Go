@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Input Data Posyandu — Operator | Kecamatan Binawidya</title>
+<meta name="description" content="Halaman operator input/edit/delete data Posyandu Kecamatan Binawidya.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="https://binawidya.github.io/Go/assets/metatag/timlestaribinawidya.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1E3A5F;--navy-2:#152C48;--teal:#0F766E;--teal-2:#0B5E58;--teal-light:#5EEAD4;
+  --bg:#F8FAFC;--surface:#FFFFFF;--surface-2:#F1F5F9;
+  --text:#0F172A;--text-2:#475569;--text-3:#94A3B8;
+  --line:#E2E8F0;--line-strong:#CBD5E1;
+  --danger:#E11D48;--warning:#D97706;--info:#2563EB;--success:#059669;
+  --gold:#D4A017;--gold-soft:#FBF3DB;
+  --shadow-xs:0 1px 2px rgba(15,23,42,.06);
+  --shadow-sm:0 2px 8px rgba(15,23,42,.06);
+  --shadow-md:0 8px 24px rgba(15,23,42,.08);
+  --shadow-lg:0 20px 48px rgba(15,23,42,.14);
+  --r-sm:10px;--r-md:14px;--r-lg:20px;--r-2xl:24px;
+  --sidebar-w:264px;--sidebar-w-collapsed:76px;
+  --t:all .25s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#0A0F1A;--surface:#111827;--surface-2:#1B2436;
+  --text:#F1F5F9;--text-2:#A8B4C8;--text-3:#64748B;
+  --line:#1F2A3C;--line-strong:#2C3A50;
+  --shadow-xs:0 1px 2px rgba(0,0,0,.3);
+  --shadow-sm:0 2px 8px rgba(0,0,0,.35);
+  --shadow-md:0 8px 24px rgba(0,0,0,.45);
+  --shadow-lg:0 20px 48px rgba(0,0,0,.6);
+  --gold-soft:#2A2210;
+}
+html,body{height:100%}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-family:'Plus Jakarta Sans',sans-serif}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+
+/* ===== APP SHELL ===== */
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--line);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:900;transition:var(--t)}
+.sidebar.collapsed{width:var(--sidebar-w-collapsed)}
+.sb-brand{display:flex;align-items:center;gap:12px;padding:20px 18px;border-bottom:1px solid var(--line);min-height:76px}
+.sb-logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--navy),var(--teal));display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;box-shadow:var(--shadow-sm)}
+.sb-logo img{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:12px;padding:3px}
+.sb-brand-text{overflow:hidden;white-space:nowrap}
+.sb-brand-text h1{font-size:14px;font-weight:800;color:var(--text);letter-spacing:-.2px}
+.sb-brand-text span{font-size:10.5px;color:var(--text-3);font-weight:600}
+.sidebar.collapsed .sb-brand-text{display:none}
+.sb-nav{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.sb-section-label{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);padding:10px 10px 6px}
+.sidebar.collapsed .sb-section-label{display:none}
+.sb-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-sm);color:var(--text-2);font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;text-align:left;width:100%;transition:var(--t);position:relative}
+.sb-item i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.sb-item:hover{background:var(--surface-2);color:var(--text)}
+.sb-item.active{background:linear-gradient(135deg,rgba(15,118,110,.12),rgba(30,58,95,.08));color:var(--teal);font-weight:700}
+[data-theme="dark"] .sb-item.active{color:#5EEAD4}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--teal);border-radius:0 3px 3px 0}
+.sidebar.collapsed .sb-item span{display:none}
+.sb-item .sb-badge{margin-left:auto;background:var(--teal);color:#fff;font-size:10px;font-weight:800;padding:1px 7px;border-radius:99px}
+.sidebar.collapsed .sb-item .sb-badge{display:none}
+.sb-cta{padding:12px;border-top:1px solid var(--line)}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px 14px;border:none;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;font-weight:700;font-size:13px;cursor:pointer;transition:var(--t);box-shadow:0 6px 16px rgba(15,118,110,.3);font-family:'Plus Jakarta Sans',sans-serif}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(15,118,110,.4)}
+.sidebar.collapsed .btn-primary span{display:none}
+.sb-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--text-3)}
+.sb-collapse-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+.sb-collapse-btn:hover{background:var(--surface-2);color:var(--text)}
+
+/* ===== MAIN ===== */
+.main{flex:1;margin-left:var(--sidebar-w);transition:var(--t);min-width:0}
+.sidebar.collapsed ~ .main{margin-left:var(--sidebar-w-collapsed)}
+.topbar{position:sticky;top:0;z-index:800;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+[data-theme="dark"] .topbar{background:rgba(17,24,39,.85)}
+.tb-left h2{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.tb-left p{font-size:11.5px;color:var(--text-3);font-weight:500}
+.tb-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tb-search{position:relative}
+.tb-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3);font-size:12px}
+.tb-search input{padding:8px 12px 8px 32px;border:1px solid var(--line);border-radius:99px;background:var(--surface-2);font-size:12px;font-family:inherit;color:var(--text);width:220px;transition:var(--t)}
+.tb-search input:focus{outline:none;border-color:var(--teal);background:var(--surface);box-shadow:0 0 0 3px rgba(15,118,110,.12);width:260px}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:var(--t)}
+.icon-btn:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
+.icon-btn.loading i{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.content{padding:22px 26px 60px;max-width:1500px}
+
+/* ===== KPI ===== */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;display:flex;align-items:center;gap:12px;transition:var(--t)}
+.kpi:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--line-strong)}
+.kpi-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+.kpi-body h3{font-size:21px;font-weight:800;line-height:1;letter-spacing:-.5px}
+.kpi-body p{font-size:10.5px;color:var(--text-3);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin-top:2px}
+
+/* ===== TOOLBAR ===== */
+.toolbar{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin-bottom:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:var(--shadow-xs)}
+.toolbar select,.toolbar input[type="text"]{padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12px;font-family:inherit;color:var(--text);font-weight:600;transition:var(--t)}
+.toolbar select:focus,.toolbar input[type="text"]:focus{outline:none;border-color:var(--teal);background:var(--surface);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.toolbar .tb-spacer{flex:1}
+.btn-ghost{padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text-2);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:var(--t)}
+.btn-ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
+
+/* ===== SECTION HEAD ===== */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px;gap:10px;flex-wrap:wrap}
+.sec-head h3{font-size:15px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px}
+.sec-head h3 i{color:var(--teal);font-size:13px}
+.sec-head .count{background:var(--gold-soft);color:var(--gold);font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;border:1px solid rgba(212,160,23,.25)}
+
+/* ===== TABLE / LIST ===== */
+.data-list{display:flex;flex-direction:column;gap:10px}
+.d-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);display:flex;flex-direction:row;overflow:hidden;transition:var(--t);position:relative}
+.d-card:hover{box-shadow:var(--shadow-md);border-color:var(--line-strong);transform:translateY(-1px)}
+.d-thumb{width:130px;min-width:130px;height:110px;position:relative;background:var(--surface-2);overflow:hidden;flex-shrink:0}
+.d-thumb img{width:100%;height:100%;object-fit:cover}
+.d-thumb .no-img{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-3);font-size:10px;gap:5px}
+.d-thumb .no-img i{font-size:22px;opacity:.4}
+.d-info{flex:1;padding:12px 15px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.d-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.d-name{font-size:13.5px;font-weight:800;color:var(--text);line-height:1.3;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.d-id{font-size:10px;font-weight:800;color:var(--teal);background:rgba(15,118,110,.1);padding:2px 7px;border-radius:6px;letter-spacing:.2px}
+.d-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--text-2)}
+.d-meta span{display:flex;align-items:center;gap:4px}
+.d-meta i{color:var(--text-3);font-size:9.5px}
+.d-addr{font-size:11px;color:var(--text-3);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.d-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.act-btn{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:var(--t)}
+.act-btn:hover{background:var(--surface-2);color:var(--text);border-color:var(--line-strong)}
+.act-btn.act-edit:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.act-btn.act-del:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.act-btn.act-view:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.act-btn.act-member{width:auto;padding:0 11px;gap:5px;font-size:10.5px;font-weight:700}
+.act-btn.act-member:hover{background:var(--info);color:#fff;border-color:var(--info)}
+
+/* ===== DRAWER ===== */
+.drawer{display:none;position:fixed;inset:0;z-index:9999}
+.drawer.active{display:block}
+.drawer-overlay{position:absolute;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(6px);animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(700px,100%);background:var(--surface);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;animation:slideInRight .35s cubic-bezier(.4,0,.2,1)}
+@keyframes slideInRight{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer-header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.drawer-header h2{font-size:16px;font-weight:800;display:flex;align-items:center;gap:9px}
+.drawer-header h2 i{color:var(--teal)}
+.drawer-body{flex:1;overflow-y:auto;padding:20px 22px}
+.drawer-footer{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;background:var(--surface)}
+.modal-close{background:none;border:none;font-size:18px;color:var(--text-3);cursor:pointer;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;transition:var(--t)}
+.modal-close:hover{background:var(--surface-2);color:var(--text)}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.full-width{grid-template-columns:1fr}
+.form-row.three-col{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:11.5px;font-weight:800;color:var(--text-2);display:flex;align-items:center;gap:5px}
+.form-group label i{color:var(--teal);width:13px;font-size:11px}
+.form-group label .required{color:var(--danger);font-weight:800}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:12.5px;font-family:inherit;background:var(--surface);color:var(--text);width:100%;font-weight:500;transition:var(--t)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.form-group input:disabled,.form-group input[readonly]{background:var(--surface-2);color:var(--text-2);cursor:not-allowed}
+.form-group textarea{resize:vertical;min-height:48px}
+.form-group .hint{font-size:10.5px;color:var(--text-3);margin-top:2px}
+
+.map-section{margin:14px 0;padding:12px;background:var(--surface-2);border-radius:9px;border:1px solid var(--line)}
+.map-section h3{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.map-section h3 i{color:var(--teal)}
+.geocode-row{display:flex;gap:6px;margin-bottom:8px}
+.geocode-row input{flex:1;padding:8px 11px;border:1.5px solid var(--line);border-radius:9px;font-size:12px;background:var(--surface);color:var(--text)}
+.geocode-row input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.btn-geocode{background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;border:none;padding:8px 14px;border-radius:9px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.map-container{height:220px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px;z-index:1}
+.map-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.map-actions button{background:var(--surface);color:var(--text-2);border:1.5px solid var(--line);padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px}
+.map-actions button:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
+.map-coords{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.map-coords input{padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:11.5px;font-family:monospace;font-weight:700;background:var(--surface);color:var(--text)}
+
+.upload-box{background:var(--surface-2);border-radius:var(--r-sm);padding:10px;border:2px dashed var(--line-strong);transition:var(--t);margin-bottom:10px}
+.upload-box.dragover{border-color:var(--teal);background:rgba(15,118,110,.06)}
+.upload-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.upload-header h3{font-size:12px;font-weight:800;display:flex;align-items:center;gap:5px}
+.upload-header h3 i{color:var(--teal)}
+.upload-dropzone{padding:14px 10px;text-align:center;cursor:pointer;border-radius:8px;border:2px dashed var(--line-strong)}
+.upload-dropzone:hover{border-color:var(--teal);background:rgba(15,118,110,.06)}
+.upload-dropzone i{font-size:20px;color:var(--teal);opacity:.6}
+.upload-dropzone p{margin:4px 0 2px;font-weight:700;color:var(--text-2);font-size:11px}
+.upload-dropzone span{font-size:10px;color:var(--text-3)}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px;margin-top:6px}
+.preview-item{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow-xs)}
+.preview-item img{width:100%;height:100%;object-fit:cover}
+.preview-item .remove-file{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.7);color:#fff;border:none;width:16px;height:16px;border-radius:50%;font-size:8px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.preview-item .remove-file:hover{background:var(--danger)}
+.preview-item .file-index{position:absolute;bottom:2px;left:2px;background:rgba(0,0,0,.6);color:#fff;font-size:8px;padding:1px 4px;border-radius:3px;font-weight:800}
+.existing-doc{display:flex;align-items:center;gap:8px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-top:6px;font-size:11px}
+.existing-doc .ed-icon{width:34px;height:34px;border-radius:8px;background:rgba(225,29,72,.1);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.existing-doc .ed-info{flex:1;min-width:0}
+.existing-doc .ed-info strong{display:block;font-size:11px;color:var(--text)}
+.existing-doc .ed-info span{font-size:10px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.existing-doc a{color:var(--teal);font-weight:700;font-size:11px;text-decoration:none;flex-shrink:0}
+.existing-doc button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:11px;font-weight:700;flex-shrink:0}
+
+.upload-progress{margin-top:8px;display:none}
+.upload-progress.active{display:block}
+.progress-bar{width:100%;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress-bar .progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:3px;transition:width .3s;width:0%}
+.progress-text{font-size:10.5px;color:var(--text-3);margin-top:4px;text-align:center;font-weight:700}
+
+.btn-cancel{padding:9px 18px;border:1.5px solid var(--line);border-radius:99px;background:transparent;font-weight:700;font-size:12px;cursor:pointer;color:var(--text-2);transition:var(--t);display:inline-flex;align-items:center;gap:6px}
+.btn-cancel:hover{background:var(--surface-2);color:var(--text)}
+.btn-submit{padding:9px 22px;border:none;border-radius:99px;background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 6px 16px rgba(15,118,110,.3);transition:var(--t);font-family:'Plus Jakarta Sans',sans-serif}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(15,118,110,.4)}
+.btn-submit:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-submit.loading{pointer-events:none}
+.btn-submit .spinner{width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn-submit.loading .spinner{display:inline-block}
+
+/* ===== MODAL PASSWORD/DELETE ===== */
+.modal{display:none;position:fixed;inset:0;z-index:9999}
+.modal.active{display:block}
+.modal-overlay{position:absolute;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);animation:fadeIn .2s ease}
+.modal-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--surface);border-radius:var(--r-lg);width:92%;max-width:440px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:popIn .3s cubic-bezier(.4,0,.2,1)}
+@keyframes popIn{from{opacity:0;transform:translate(-50%,-46%) scale(.98)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.modal-body{padding:26px 22px;text-align:center}
+.pw-icon,.delete-icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;margin:0 auto 14px}
+.pw-icon{background:linear-gradient(135deg,var(--navy),var(--teal))}
+.delete-icon{background:linear-gradient(135deg,#E11D48,#BE123C)}
+.modal-body h3{font-size:16px;font-weight:800;margin-bottom:6px}
+.modal-body p{font-size:12.5px;color:var(--text-2);margin-bottom:14px;line-height:1.5}
+.password-modal input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;text-align:center;font-family:monospace;letter-spacing:3px;margin-bottom:12px;background:var(--surface);color:var(--text)}
+.password-modal input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.pw-error{color:var(--danger);font-size:11.5px;font-weight:700;margin-bottom:8px;display:none}
+.pw-error.show{display:block}
+.modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn-verify{background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#fff;border:none;padding:10px 22px;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-danger{background:var(--danger);color:#fff;border:none;padding:9px 20px;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+
+/* ===== FULL PREVIEW ===== */
+.modal.full-preview .modal-content{max-width:820px}
+.full-preview .modal-header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:10}
+.full-preview .modal-header h2{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.full-preview .modal-header h2 i{color:var(--teal)}
+.full-preview .modal-body{padding:18px 20px;text-align:left}
+.fp-photo{width:100%;max-height:320px;border-radius:var(--r-sm);overflow:hidden;background:var(--surface-2);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.fp-photo img{max-width:100%;max-height:320px;object-fit:contain}
+.fp-photo .no-img{color:var(--text-3);font-size:12px;padding:40px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.fp-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:12px;color:var(--text-2);margin-bottom:14px}
+.fp-meta .item{display:flex;align-items:flex-start;gap:6px}
+.fp-meta .item i{color:var(--teal);width:15px;margin-top:2px;font-size:11px}
+.fp-meta .item strong{color:var(--text)}
+.fp-section{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.fp-section h4{font-size:12.5px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fp-section h4 i{color:var(--teal)}
+.fp-member-table{width:100%;border-collapse:collapse;font-size:11px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.fp-member-table th{background:var(--surface-2);text-align:left;padding:7px 9px;font-weight:800;color:var(--text-2);font-size:10px;text-transform:uppercase}
+.fp-member-table td{padding:6px 9px;border-top:1px solid var(--line);color:var(--text-2)}
+.fp-empty{text-align:center;padding:20px;color:var(--text-3);font-size:11.5px}
+
+/* ===== TOAST ===== */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:99999;display:flex;flex-direction:column;gap:8px;max-width:340px;width:100%}
+.toast{padding:12px 16px;border-radius:12px;color:#fff;font-weight:600;font-size:12px;box-shadow:var(--shadow-lg);animation:slideInRight .35s;display:flex;align-items:center;gap:9px}
+.toast.success{background:var(--success)}.toast.error{background:var(--danger)}.toast.warning{background:var(--warning)}.toast.info{background:var(--info)}
+.toast.hide{animation:slideOutRight .3s forwards}
+@keyframes slideOutRight{to{opacity:0;transform:translateX(40px)}}
+
+/* ===== EMPTY / LOADING ===== */
+.loading-container{display:none;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:var(--text-3)}
+.loading-container.active{display:flex}
+.loader{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+.loading-text{margin-top:14px;font-size:13px;font-weight:700;color:var(--text-2)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-3);background:var(--surface);border:1px dashed var(--line-strong);border-radius:var(--r-lg)}
+.empty-state i{font-size:48px;opacity:.25;margin-bottom:14px;display:block}
+.empty-state h3{font-size:15px;color:var(--text-2);margin-bottom:5px;font-weight:800}
+.empty-state p{font-size:12px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .sidebar{transform:translateX(-100%);transition:transform .3s}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:var(--shadow-lg)}
+  .main{margin-left:0!important}
+  .mobile-menu-btn{display:flex!important}
+}
+@media(max-width:768px){
+  .content{padding:16px}
+  .topbar{padding:10px 16px}
+  .tb-search{display:none}
+  .tb-left h2{font-size:15px}
+  .d-card{flex-direction:column}
+  .d-thumb{width:100%;min-width:0;height:140px}
+  .form-row,.form-row.three-col{grid-template-columns:1fr}
+  .drawer-panel{width:100%}
+  .kpi-strip{grid-template-columns:1fr 1fr}
+  .fp-meta{grid-template-columns:1fr}
+  .map-coords{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .kpi-strip{grid-template-columns:1fr}
+}
+.mobile-menu-btn{display:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text-2);cursor:pointer;align-items:center;justify-content:center;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo"><img src="https://binawidya.github.io/Go/assets/metatag/timlestaribinawidya.png" alt="Logo"></div>
+      <div class="sb-brand-text">
+        <h1>POSYANDU</h1>
+        <span>Operator · Binawidya</span>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section-label">Menu</div>
+      <button class="sb-item active" data-view="posyandu"><i class="fas fa-house-medical"></i><span>Data Posyandu</span><span class="sb-badge" id="sbPosCount">0</span></button>
+      <button class="sb-item" data-view="anggota"><i class="fas fa-users-gear"></i><span>Anggota TP/6 SPM</span><span class="sb-badge" id="sbAnggotaCount">0</span></button>
+      <div class="sb-section-label">Sistem</div>
+      <button class="sb-item" id="btnLog"><i class="fas fa-clock-rotate-left"></i><span>Log Aktivitas</span></button>
+      <button class="sb-item" id="btnPanduan"><i class="fas fa-book"></i><span>Panduan</span></button>
+    </nav>
+    <div class="sb-cta">
+      <button class="btn-primary" id="btnTambahPosyandu"><i class="fas fa-plus"></i><span>Tambah Posyandu</span></button>
+    </div>
+    <div class="sb-foot">
+      <span>v1.0</span>
+      <button class="sb-collapse-btn" id="btnCollapse" title="Collapse"><i class="fas fa-angles-left"></i></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="tb-left" style="display:flex;align-items:center;gap:12px">
+        <button class="mobile-menu-btn" id="btnMobileMenu"><i class="fas fa-bars"></i></button>
+        <div>
+          <h2 id="pageTitle">Data Posyandu</h2>
+          <p id="pageSub">Kelola profil Posyandu Kecamatan Binawidya</p>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div class="tb-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Cari nama Posyandu / ID...">
+        </div>
+        <button class="icon-btn" id="btnTheme" title="Dark mode"><i class="fas fa-moon"></i></button>
+        <button class="icon-btn" id="btnRefresh" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="kpi-strip">
+        <div class="kpi"><div class="kpi-icon" style="background:linear-gradient(135deg,#1E3A5F,#152C48)"><i class="fas fa-house-medical"></i></div><div class="kpi-body"><h3 id="kpiTotal">0</h3><p>Total Posyandu</p></div></div>
+        <div class="kpi"><div class="kpi-icon" style="background:linear-gradient(135deg,#0F766E,#0B5E58)"><i class="fas fa-map-marked-alt"></i></div><div class="kpi-body"><h3 id="kpiKel">0</h3><p>Kelurahan</p></div></div>
+        <div class="kpi"><div class="kpi-icon" style="background:linear-gradient(135deg,#D97706,#B45309)"><i class="fas fa-camera"></i></div><div class="kpi-body"><h3 id="kpiFoto">0</h3><p>Foto Terisi</p></div></div>
+        <div class="kpi"><div class="kpi-icon" style="background:linear-gradient(135deg,#059669,#047857)"><i class="fas fa-users"></i></div><div class="kpi-body"><h3 id="kpiAnggota">0</h3><p>Total Anggota</p></div></div>
+      </div>
+
+      <!-- VIEW: POSYANDU -->
+      <div id="viewPosyandu">
+        <div class="toolbar">
+          <select id="filterKelurahan"><option value="">Semua Kelurahan</option></select>
+          <div class="tb-spacer"></div>
+          <button class="btn-ghost" id="btnFilterReset"><i class="fas fa-undo"></i> Reset</button>
+          <button class="btn-ghost" id="btnTambahTop"><i class="fas fa-plus"></i> Tambah Posyandu</button>
+        </div>
+        <div class="sec-head">
+          <h3><i class="fas fa-list"></i> Daftar Posyandu <span class="count" id="posCount">0</span></h3>
+        </div>
+        <div class="data-list" id="posList"></div>
+        <div class="loading-container" id="loadingPos">
+          <div class="loader"></div>
+          <div class="loading-text">Memuat data Posyandu...</div>
+        </div>
+      </div>
+
+      <!-- VIEW: ANGGOTA -->
+      <div id="viewAnggota" style="display:none">
+        <div class="toolbar">
+          <select id="filterAnggotaPos"><option value="">Semua Posyandu</option></select>
+          <input type="text" id="searchAnggota" placeholder="Cari nama anggota / NIK..." style="flex:1;min-width:180px">
+          <div class="tb-spacer"></div>
+          <button class="btn-ghost" id="btnAnggotaReset"><i class="fas fa-undo"></i> Reset</button>
+          <button class="btn-ghost" id="btnTambahAnggota"><i class="fas fa-plus"></i> Tambah Anggota</button>
+        </div>
+        <div class="sec-head">
+          <h3><i class="fas fa-list"></i> Daftar Anggota <span class="count" id="anggotaCount">0</span></h3>
+        </div>
+        <div class="data-list" id="anggotaList"></div>
+        <div class="loading-container" id="loadingAnggota">
+          <div class="loader"></div>
+          <div class="loading-text">Memuat data anggota...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER FORM POSYANDU -->
+<div class="drawer" id="posyanduDrawer">
+  <div class="drawer-overlay"></div>
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <h2 id="posyanduModalTitle"><i class="fas fa-plus-circle"></i> Tambah Posyandu</h2>
+      <button class="modal-close" id="posyanduDrawerClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="drawer-body">
+      <form id="posyanduForm" enctype="multipart/form-data">
+        <input type="hidden" id="posRowId" value="">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="posId"><i class="fas fa-hashtag"></i> ID Posyandu</label>
+            <input type="text" id="posId" placeholder="Auto (mis. BW-11)" readonly>
+            <small class="hint">Auto-generate berdasarkan kelurahan</small>
+          </div>
+          <div class="form-group">
+            <label for="posNo"><i class="fas fa-list-ol"></i> No Urut</label>
+            <input type="text" id="posNo" placeholder="Auto" readonly>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="posKelurahan"><i class="fas fa-map-pin"></i> Kelurahan <span class="required">*</span></label>
+            <select id="posKelurahan" required><option value="">Pilih Kelurahan</option></select>
+          </div>
+          <div class="form-group">
+            <label for="posNama"><i class="fas fa-house-medical"></i> Nama Posyandu <span class="required">*</span></label>
+            <input type="text" id="posNama" placeholder="Nama Posyandu" required>
+          </div>
+        </div>
+        <div class="map-section">
+          <h3><i class="fas fa-map-marked-alt"></i> Lokasi & Koordinat</h3>
+          <div class="geocode-row">
+            <input type="text" id="geocodeInput" placeholder="Ketik alamat lalu cari di peta...">
+            <button type="button" class="btn-geocode" id="btnGeocode"><i class="fas fa-search"></i> Cari</button>
+          </div>
+          <div class="map-container" id="mapContainer"></div>
+          <div class="map-actions">
+            <button type="button" id="btnMyLocation"><i class="fas fa-location-arrow"></i> Lokasi Saat Ini</button>
+            <button type="button" id="btnManualCoord"><i class="fas fa-keyboard"></i> Input Manual</button>
+          </div>
+          <div class="map-coords">
+            <input type="text" id="posLat" placeholder="Latitude" readonly>
+            <input type="text" id="posLng" placeholder="Longitude" readonly>
+          </div>
+          <small class="hint" style="display:block;margin-top:6px">Klik peta untuk pin. Default: Pekanbaru.</small>
+        </div>
+        <div class="form-row full-width">
+          <div class="form-group">
+            <label for="posAlamat"><i class="fas fa-location-dot"></i> Alamat Lengkap</label>
+            <textarea id="posAlamat" rows="2" placeholder="Alamat lengkap posyandu"></textarea>
+          </div>
+        </div>
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label for="posRtRw"><i class="fas fa-home"></i> RT/RW</label>
+            <input type="text" id="posRtRw" placeholder="001/002">
+          </div>
+          <div class="form-group">
+            <label for="posKodePos"><i class="fas fa-mail-bulk"></i> Kode Pos</label>
+            <input type="text" id="posKodePos" placeholder="2829x" maxlength="5">
+          </div>
+          <div class="form-group">
+            <label for="posKader"><i class="fas fa-users"></i> Kader Aktif</label>
+            <input type="number" id="posKader" min="0" max="50" step="1" placeholder="0–50">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="posWa"><i class="fas fa-phone"></i> No Telepon / WA</label>
+            <input type="text" id="posWa" placeholder="08xxxxxxxxxx">
+          </div>
+          <div class="form-group">
+            <label for="posEmail"><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" id="posEmail" placeholder="email@contoh.id">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="posHari"><i class="fas fa-calendar-day"></i> Hari Layanan</label>
+            <input type="text" id="posHari" placeholder="Mis. Senin, Rabu" list="hariList">
+            <datalist id="hariList">
+              <option value="Senin"></option><option value="Selasa"></option>
+              <option value="Rabu"></option><option value="Kamis"></option>
+              <option value="Jumat"></option><option value="Sabtu"></option>
+              <option value="Minggu"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="posJam"><i class="fas fa-clock"></i> Jam Layanan</label>
+            <input type="text" id="posJam" placeholder="Mis. 08:00 - 11:00">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="posNomorSK"><i class="fas fa-file-signature"></i> Nomor SK Posyandu</label>
+            <input type="text" id="posNomorSK" placeholder="Nomor SK">
+          </div>
+          <div class="form-group">
+            <label for="posTanggalSK"><i class="fas fa-calendar-alt"></i> Tanggal SK</label>
+            <input type="date" id="posTanggalSK">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="posKetua"><i class="fas fa-user-tie"></i> Nama Ketua PJ</label>
+            <input type="text" id="posKetua" placeholder="Nama ketua penanggung jawab">
+          </div>
+          <div class="form-group">
+            <label for="posStatus"><i class="fas fa-circle-check"></i> Status Posyandu</label>
+            <select id="posStatus">
+              <option value="Aktif">Aktif</option>
+              <option value="Tidak Aktif">Tidak Aktif</option>
+              <option value="Persiapan">Persiapan</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row full-width">
+          <div class="form-group">
+            <label for="posKeterangan"><i class="fas fa-note-sticky"></i> Keterangan / Catatan</label>
+            <textarea id="posKeterangan" rows="2" placeholder="Catatan tambahan"></textarea>
+          </div>
+        </div>
+        <div class="form-row full-width">
+          <div class="form-group">
+            <label><i class="fas fa-camera"></i> Foto Posyandu (max 20MB)</label>
+            <div class="upload-box" id="uploadFoto">
+              <div class="upload-header">
+                <h3><i class="fas fa-camera"></i> Foto Posyandu</h3>
+              </div>
+              <div class="upload-dropzone" id="dropzoneFoto">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Drag & drop atau klik untuk upload foto</p>
+                <span>JPG/PNG/WebP · Maks 20MB</span>
+              </div>
+              <input type="file" id="fileFoto" accept="image/*" hidden>
+              <div class="preview-grid" id="previewFoto"></div>
+              <div id="existingFoto"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row full-width">
+          <div class="form-group">
+            <label><i class="fas fa-file-pdf"></i> Dokumen SK Posyandu (max 20MB)</label>
+            <div class="upload-box" id="uploadDokumen">
+              <div class="upload-header">
+                <h3><i class="fas fa-file-pdf"></i> Dokumen SK</h3>
+              </div>
+              <div class="upload-dropzone" id="dropzoneDokumen">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Drag & drop atau klik untuk upload PDF</p>
+                <span>PDF · Maks 20MB</span>
+              </div>
+              <input type="file" id="fileDokumen" accept="application/pdf" hidden>
+              <div class="preview-grid" id="previewDokumen"></div>
+              <div id="existingDokumen"></div>
+            </div>
+          </div>
+        </div>
+        <div class="upload-progress" id="uploadProgress">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">Mengupload 0%</div>
+        </div>
+      </form>
+    </div>
+    <div class="drawer-footer">
+      <button type="button" class="btn-cancel" id="btnPosCancel">Batal</button>
+      <button type="submit" form="posyanduForm" class="btn-submit" id="btnPosSubmit">
+        <span class="spinner"></span><span class="btn-text"><i class="fas fa-save"></i> Simpan Posyandu</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER FORM ANGGOTA -->
+<div class="drawer" id="anggotaDrawer">
+  <div class="drawer-overlay"></div>
+  <div class="drawer-panel">
+    <div class="drawer-header">
+      <h2 id="anggotaModalTitle"><i class="fas fa-plus-circle"></i> Tambah Anggota</h2>
+      <button class="modal-close" id="anggotaDrawerClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="drawer-body">
+      <form id="anggotaForm">
+        <input type="hidden" id="angRowId" value="">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angId"><i class="fas fa-hashtag"></i> ID Anggota</label>
+            <input type="text" id="angId" placeholder="Auto" readonly>
+          </div>
+          <div class="form-group">
+            <label for="angPosId"><i class="fas fa-house-medical"></i> Posyandu <span class="required">*</span></label>
+            <select id="angPosId" required><option value="">Pilih Posyandu</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angKelurahan"><i class="fas fa-city"></i> Kelurahan</label>
+            <input type="text" id="angKelurahan" readonly placeholder="Auto">
+          </div>
+          <div class="form-group">
+            <label for="angNamaPos"><i class="fas fa-house-medical"></i> Nama Posyandu</label>
+            <input type="text" id="angNamaPos" readonly placeholder="Auto">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angKategori"><i class="fas fa-file-signature"></i> Kategori SK <span class="required">*</span></label>
+            <select id="angKategori" required><option value="">Pilih Kategori</option></select>
+          </div>
+          <div class="form-group">
+            <label for="angBidang"><i class="fas fa-sitemap"></i> Bidang / Seksi <span class="required">*</span></label>
+            <select id="angBidang" required><option value="">Pilih Bidang</option></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angJabatan"><i class="fas fa-id-badge"></i> Jabatan</label>
+            <input type="text" id="angJabatan" placeholder="Mis. Ketua, Sekretaris">
+          </div>
+          <div class="form-group">
+            <label for="angNama"><i class="fas fa-user"></i> Nama Lengkap <span class="required">*</span></label>
+            <input type="text" id="angNama" placeholder="Nama lengkap" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angNIK"><i class="fas fa-id-card"></i> NIK / No ID</label>
+            <input type="text" id="angNIK" placeholder="16 digit NIK">
+          </div>
+          <div class="form-group">
+            <label for="angJK"><i class="fas fa-venus-mars"></i> Jenis Kelamin</label>
+            <select id="angJK">
+              <option value="">Pilih</option>
+              <option value="L">Laki-laki</option>
+              <option value="P">Perempuan</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angWa"><i class="fas fa-phone"></i> No HP / WA</label>
+            <input type="text" id="angWa" placeholder="08xxxxxxxxxx">
+          </div>
+          <div class="form-group">
+            <label for="angNomorSK"><i class="fas fa-file-signature"></i> Nomor SK</label>
+            <input type="text" id="angNomorSK" placeholder="Nomor SK anggota">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angTanggalSK"><i class="fas fa-calendar-alt"></i> Tanggal SK</label>
+            <input type="date" id="angTanggalSK">
+          </div>
+          <div class="form-group">
+            <label for="angMasaBakti"><i class="fas fa-hourglass-half"></i> Masa Bakti</label>
+            <input type="text" id="angMasaBakti" placeholder="Mis. 2025-2028">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="angStatus"><i class="fas fa-circle-check"></i> Status Aktif</label>
+            <select id="angStatus">
+              <option value="Aktif">Aktif</option>
+              <option value="Tidak Aktif">Tidak Aktif</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="angKeterangan"><i class="fas fa-note-sticky"></i> Keterangan</label>
+            <input type="text" id="angKeterangan" placeholder="Catatan tambahan">
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="drawer-footer">
+      <button type="button" class="btn-cancel" id="btnAngCancel">Batal</button>
+      <button type="submit" form="anggotaForm" class="btn-submit" id="btnAngSubmit">
+        <span class="spinner"></span><span class="btn-text"><i class="fas fa-save"></i> Simpan Anggota</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PASSWORD -->
+<div class="modal password-modal" id="passwordModal">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <div class="modal-body">
+      <div class="pw-icon"><i class="fas fa-lock"></i></div>
+      <h3>Verifikasi Password</h3>
+      <p>Masukkan password untuk menghapus data.</p>
+      <div class="pw-error" id="pwError"><i class="fas fa-exclamation-circle"></i> Password salah</div>
+      <input type="password" id="pwInput" placeholder="Password" autocomplete="off">
+      <div class="modal-actions">
+        <button class="btn-cancel" id="pwCancel"><i class="fas fa-times"></i> Batal</button>
+        <button class="btn-verify" id="pwVerify"><i class="fas fa-check"></i> Verifikasi</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DELETE -->
+<div class="modal" id="deleteModal">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <div class="modal-body">
+      <div class="delete-icon"><i class="fas fa-trash"></i></div>
+      <h3 id="deleteTitle">Hapus Data?</h3>
+      <p id="deleteText">Data yang dihapus tidak bisa dikembalikan.</p>
+      <div class="modal-actions" id="deleteActions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL / VIEW -->
+<div class="modal full-preview" id="viewModal">
+  <div class="modal-overlay"></div>
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2><i class="fas fa-circle-info"></i> Detail Posyandu</h2>
+      <button class="modal-close" id="viewModalClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL LOG -->
+<div class="modal" id="logModal">
+  <div class="modal-overlay"></div>
+  <div class="modal-content" style="max-width:760px">
+    <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:10">
+      <h2 style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px"><i class="fas fa-clock-rotate-left" style="color:var(--teal)"></i> Log Aktivitas</h2>
+      <button class="modal-close" id="logModalClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="logModalBody" style="padding:18px 20px;text-align:left"></div>
+  </div>
+</div>
+
+<!-- MODAL PANDUAN -->
+<div class="modal" id="panduanModal">
+  <div class="modal-overlay"></div>
+  <div class="modal-content" style="max-width:720px">
+    <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--surface);z-index:10">
+      <h2 style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px"><i class="fas fa-book" style="color:var(--teal)"></i> Panduan</h2>
+      <button class="modal-close" id="panduanModalClose"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" style="padding:18px 20px;text-align:left;font-size:12px;color:var(--text-2);line-height:1.6">
+      <h4 style="font-size:13px;color:var(--text);margin-bottom:6px">Posyandu</h4>
+      <ul style="padding-left:18px;margin-bottom:12px">
+        <li><strong>ID Posyandu</strong> — auto-generate berdasarkan kelurahan (BW/DL/SB/SS/TG).</li>
+        <li><strong>Kelurahan</strong> — pilih dari daftar master.</li>
+        <li><strong>Koordinat</strong> — klik peta, gunakan GPS, atau input manual. Geocode alamat tersedia.</li>
+        <li><strong>Foto & Dokumen SK</strong> — max 20MB, tersimpan di Google Drive sub-folder per ID Posyandu.</li>
+      </ul>
+      <h4 style="font-size:13px;color:var(--text);margin-bottom:6px">Anggota TP & 6 SPM</h4>
+      <ul style="padding-left:18px;margin-bottom:12px">
+        <li>Terhubung ke Posyandu via <strong>ID Posyandu</strong>.</li>
+        <li>Kategori SK & Bidang diambil dari sheet <strong>Referensi_6SPM_TP</strong>.</li>
+      </ul>
+      <h4 style="font-size:13px;color:var(--text);margin-bottom:6px">Hapus</h4>
+      <ul style="padding-left:18px">
+        <li>Wajib password. Default: <strong>camat</strong>.</li>
+        <li>Ganti/tambah password di sheet <strong>PASSWORD_HAPUS_POSYANDU</strong>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   KONFIGURASI
+============================================================ */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbyJ2HFeuAQQxt_7gr4RxobClGI1xAxMuZO5-raGHXgp0tHi6zvkJcHsEhYwh7sR79IPmA/exec',
+  SPREADSHEET_ID: '1smDoah4o3IBnumxlHv6WhWF6o1gV0VYRktZS_Bt1SIQ',
+  DEFAULT_LAT: 0.485,
+  DEFAULT_LNG: 101.38,
+  MAX_FILE_SIZE: 20 * 1024 * 1024
+};
+
+let profilData = [];
+let anggotaData = [];
+let referensiData = { kelurahan: [], kategoriSK: [], bidang: [] };
+let maps = {};
+let currentView = 'posyandu';
+let currentKelFilter = '';
+let currentSearch = '';
+let currentAnggotaPosFilter = '';
+let currentAnggotaSearch = '';
+let uploadedFoto = null;
+let uploadedDokumen = null;
+let deleteContext = null;
+let deletePassword = '';
+
+const $ = id => document.getElementById(id);
+
+/* ===== HELPERS ===== */
+function escapeHtml(s){if(s===null||s===undefined)return '';return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showToast(msg,type='info'){
+  const c=$('toastContainer');const t=document.createElement('div');t.className='toast '+type;
+  const icons={success:'fa-check-circle',error:'fa-exclamation-circle',warning:'fa-exclamation-triangle',info:'fa-info-circle'};
+  t.innerHTML='<i class="fas '+(icons[type]||icons.info)+'"></i> '+msg;
+  c.appendChild(t);setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),300)},4000);
+}
+function extractDriveId(url){
+  if(!url) return null;
+  const s=String(url).trim();
+  let m=s.match(/\/file\/d\/([^\/\?]+)/); if(m) return m[1];
+  m=s.match(/[?&]id=([^&]+)/); if(m) return m[1];
+  if(/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+  return null;
+}
+function getFotoThumb(url,size){
+  if(!url) return '';
+  const id=extractDriveId(url);
+  if(id) return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+(size||200);
+  return url;
+}
+function getFotoFull(url){
+  if(!url) return '';
+  const id=extractDriveId(url);
+  if(id) return 'https://drive.google.com/thumbnail?id='+id+'&sz=w1200';
+  return url;
+}
+function getKelColor(kel){
+  const map={'Binawidya':'#1E3A5F','Delima':'#0F766E','Simpang Baru':'#D97706','Sungaisibam':'#7C3AED','TobekGodang':'#E11D48'};
+  return map[kel]||'#0F766E';
+}
+function parseCoord(raw,type){
+  if(raw===null||raw===undefined) return NaN;
+  let s=String(raw).trim().replace(',','.');
+  if(!s) return NaN;
+  const parts=s.split('.');
+  if(parts.length>2) s=parts[0]+'.'+parts.slice(1).join('');
+  let n=parseFloat(s);
+  if(isNaN(n)) return NaN;
+  if(type==='lat' && n>90){const c=n/1000;if(c>=-90&&c<=90)n=c;}
+  if(type==='lat' && (n<-90||n>90)) return NaN;
+  if(type==='lng' && (n<-180||n>180)) return NaN;
+  if(n===0) return NaN;
+  return n;
+}
+function getRowCoords(d){
+  const lat=parseCoord(d.Latitude||d['Latitude'],'lat');
+  const lng=parseCoord(d.Longitude||d['Longitude'],'lng');
+  if(isNaN(lat)||isNaN(lng)) return null;
+  return {lat,lng};
+}
+
+/* ===== API ===== */
+async function apiGet(action,params={}){
+  const url=new URL(CONFIG.API_URL);
+  url.searchParams.set('action',action);
+  url.searchParams.set('spreadsheetId',CONFIG.SPREADSHEET_ID);
+  Object.keys(params).forEach(k=>url.searchParams.set(k,params[k]));
+  const res=await fetch(url.toString(),{headers:{Accept:'application/json'}});
+  return res.json();
+}
+async function apiPost(formData){
+  const res=await fetch(CONFIG.API_URL,{method:'POST',body:formData});
+  return res.json();
+}
+
+/* ===== INIT ===== */
+async function initApp(){
+  $('loadingPos').classList.add('active');
+  try{
+    const setup=await apiGet('ensureSetup').catch(()=>({success:false}));
+    if(setup.success) console.log('ensureSetup:',setup.log);
+    await loadAll();
+  }catch(e){console.error(e);showToast('Gagal inisialisasi','error')}
+  finally{$('loadingPos').classList.remove('active')}
+}
+
+async function loadAll(){
+  try{
+    const res=await apiGet('getAll').catch(()=>({success:false}));
+    if(res.success){
+      profilData=res.profil||[];
+      anggotaData=res.anggota||[];
+      referensiData=res.referensi||{kelurahan:[],kategoriSK:[],bidang:[]};
+      if(!referensiData.kelurahan || referensiData.kelurahan.length===0){
+        referensiData.kelurahan=[...new Set(profilData.map(d=>d.Kelurahan).filter(Boolean))];
+      }
+      populateSelects();
+      updateKPIs();
+      renderPosList();
+      renderAnggotaList();
+    } else {
+      showToast('Gagal memuat data','error');
+    }
+  }catch(e){console.error(e);showToast('Gagal memuat data','error')}
+}
+
+function populateSelects(){
+  // Filter kelurahan
+  const fk=$('filterKelurahan');
+  fk.innerHTML='<option value="">Semua Kelurahan</option>';
+  (referensiData.kelurahan||[]).forEach(k=>{
+    const o=document.createElement('option');o.value=k;o.textContent=k;fk.appendChild(o);
+  });
+  // Filter anggota pos
+  const fa=$('filterAnggotaPos');
+  fa.innerHTML='<option value="">Semua Posyandu</option>';
+  [...profilData].sort((a,b)=>(a.Nama_Posyandu||'').localeCompare(b.Nama_Posyandu||'')).forEach(p=>{
+    const o=document.createElement('option');o.value=p.ID_Posyandu;o.textContent=(p.ID_Posyandu||'')+' — '+(p.Nama_Posyandu||'');fa.appendChild(o);
+  });
+  // Form posyandu kelurahan
+  const pk=$('posKelurahan');
+  pk.innerHTML='<option value="">Pilih Kelurahan</option>';
+  (referensiData.kelurahan||[]).forEach(k=>{
+    const o=document.createElement('option');o.value=k;o.textContent=k;pk.appendChild(o);
+  });
+  // Form anggota pos
+  const ap=$('angPosId');
+  ap.innerHTML='<option value="">Pilih Posyandu</option>';
+  [...profilData].sort((a,b)=>(a.Nama_Posyandu||'').localeCompare(b.Nama_Posyandu||'')).forEach(p=>{
+    const o=document.createElement('option');o.value=p.ID_Posyandu;o.textContent=(p.ID_Posyandu||'')+' — '+(p.Nama_Posyandu||'');ap.appendChild(o);
+  });
+  // Kategori SK
+  const ak=$('angKategori');
+  ak.innerHTML='<option value="">Pilih Kategori</option>';
+  (referensiData.kategoriSK||[]).forEach(k=>{
+    const o=document.createElement('option');o.value=k;o.textContent=k;ak.appendChild(o);
+  });
+  // Bidang
+  const ab=$('angBidang');
+  ab.innerHTML='<option value="">Pilih Bidang</option>';
+  (referensiData.bidang||[]).forEach(b=>{
+    const o=document.createElement('option');o.value=b.nama;o.textContent=b.nama;ab.appendChild(o);
+  });
+}
+
+/* ===== KPIs ===== */
+function updateKPIs(){
+  $('kpiTotal').textContent=profilData.length;
+  $('kpiKel').textContent=(referensiData.kelurahan||[]).length;
+  $('kpiFoto').textContent=profilData.filter(d=>d.Foto_Posyandu_URL_Path&&String(d.Foto_Posyandu_URL_Path).trim()!=='').length;
+  $('kpiAnggota').textContent=anggotaData.length;
+  $('sbPosCount').textContent=profilData.length;
+  $('sbAnggotaCount').textContent=anggotaData.length;
+}
+
+/* ===== RENDER POS LIST ===== */
+function renderPosList(){
+  const list=$('posList');
+  const term=currentSearch.toLowerCase();
+  let data=profilData.filter(d=>{
+    const matchKel=currentKelFilter?d.Kelurahan===currentKelFilter:true;
+    const matchSearch=term?(String(d.Nama_Posyandu||'').toLowerCase().includes(term)||String(d.ID_Posyandu||'').toLowerCase().includes(term)||String(d.Alamat_Lengkap||'').toLowerCase().includes(term)):true;
+    return matchKel&&matchSearch;
+  });
+  $('posCount').textContent=data.length+' Posyandu';
+  if(data.length===0){
+    list.innerHTML='<div class="empty-state"><i class="fas fa-search"></i><h3>Tidak Ada Data</h3><p>Coba ubah filter atau tambah Posyandu baru</p></div>';
+    return;
+  }
+  list.innerHTML=data.map(d=>{
+    const foto=d.Foto_Posyandu_URL_Path||'';
+    const thumb=foto?`<img src="${getFotoThumb(foto,200)}" alt="Foto" loading="lazy" onerror="this.parentElement.innerHTML='<div class=&quot;no-img&quot;><i class=&quot;fas fa-image&quot;></i><span>Foto gagal load</span></div>'">`:`<div class="no-img"><i class="fas fa-image"></i><span>Belum ada foto</span></div>`;
+    const rowId=d._row;
+    return `<div class="d-card" data-row="${rowId}">
+      <div class="d-thumb" onclick="openView(${rowId})" style="cursor:pointer">
+        ${thumb}
+      </div>
+      <div class="d-info">
+        <div class="d-top">
+          <div class="d-name">
+            <span class="d-id">${escapeHtml(d.ID_Posyandu||'-')}</span>
+            <span>${escapeHtml(d.Nama_Posyandu||'-')}</span>
+          </div>
+          <span style="font-size:10.5px;font-weight:700;color:${getKelColor(d.Kelurahan)};background:${getKelColor(d.Kelurahan)}1A;padding:2px 8px;border-radius:99px">${escapeHtml(d.Kelurahan||'-')}</span>
+        </div>
+        <div class="d-meta">
+          <span><i class="fas fa-users"></i>${escapeHtml(d.Jumlah_Kader_Aktif||'0')} kader</span>
+          <span><i class="fas fa-clock"></i>${escapeHtml(d.Hari_Layanan||'-')} · ${escapeHtml(d.Jam_Layanan||'-')}</span>
+          <span><i class="fas fa-circle-check" style="color:${(d.Status_Posyandu||'').toLowerCase().includes('tidak')?'var(--danger)':'var(--success)'}"></i>${escapeHtml(d.Status_Posyandu||'-')}</span>
+          ${d.Link_Dokumen_SK?`<span><i class="fas fa-file-pdf" style="color:var(--danger)"></i>SK</span>`:''}
+        </div>
+        <div class="d-addr">${escapeHtml(d.Alamat_Lengkap||'Alamat belum diisi')}</div>
+        <div class="d-actions">
+          <button class="act-btn act-view" onclick="openView(${rowId})" title="Lihat Detail"><i class="fas fa-eye"></i></button>
+          <button class="act-btn act-edit" onclick="editPos(${rowId})" title="Edit"><i class="fas fa-edit"></i></button>
+          <button class="act-btn act-member" onclick="openAnggotaByPos('${escapeHtml(d.ID_Posyandu||'')}')" title="Lihat Anggota"><i class="fas fa-users-gear"></i> Anggota</button>
+          <button class="act-btn act-del" onclick="askDeletePassword('pos',${rowId})" title="Hapus"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== RENDER ANGGOTA LIST ===== */
+function renderAnggotaList(){
+  const list=$('anggotaList');
+  const term=currentAnggotaSearch.toLowerCase();
+  let data=anggotaData.filter(a=>{
+    const matchPos=currentAnggotaPosFilter?String(a.ID_Posyandu||'')===currentAnggotaPosFilter:true;
+    const matchSearch=term?(String(a.Nama_Lengkap||'').toLowerCase().includes(term)||String(a.NIK_No_ID||'').toLowerCase().includes(term)||String(a.Jabatan||'').toLowerCase().includes(term)):true;
+    return matchPos&&matchSearch;
+  });
+  $('anggotaCount').textContent=data.length+' Anggota';
+  if(data.length===0){
+    list.innerHTML='<div class="empty-state"><i class="fas fa-users-slash"></i><h3>Belum Ada Anggota</h3><p>Belum ada data anggota TP / 6 SPM. Klik "Tambah Anggota".</p></div>';
+    return;
+  }
+  list.innerHTML=data.map(a=>{
+    const rowId=a._row;
+    return `<div class="d-card" data-row="${rowId}">
+      <div class="d-thumb" style="width:80px;min-width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:${getKelColor(a.Kelurahan)}1A;color:${getKelColor(a.Kelurahan)};font-size:24px">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="d-info">
+        <div class="d-top">
+          <div class="d-name">
+            <span class="d-id">${escapeHtml(a.ID_Anggota||'-')}</span>
+            <span>${escapeHtml(a.Nama_Lengkap||'-')}</span>
+          </div>
+          <span style="font-size:10.5px;font-weight:700;color:var(--text-2)">${escapeHtml(a.Status_Aktif||'-')}</span>
+        </div>
+        <div class="d-meta">
+          <span><i class="fas fa-house-medical"></i>${escapeHtml(a.Nama_Posyandu||'-')}</span>
+          <span><i class="fas fa-sitemap"></i>${escapeHtml(a.Bidang_Seksi||'-')}</span>
+          <span><i class="fas fa-id-badge"></i>${escapeHtml(a.Jabatan||'-')}</span>
+          <span><i class="fas fa-phone"></i>${escapeHtml(a.No_HP_WA||'-')}</span>
+        </div>
+        <div class="d-actions">
+          <button class="act-btn act-edit" onclick="editAnggota(${rowId})" title="Edit"><i class="fas fa-edit"></i></button>
+          <button class="act-btn act-del" onclick="askDeletePassword('anggota',${rowId})" title="Hapus"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== VIEW DETAIL ===== */
+function openView(rowId){
+  const d=profilData.find(x=>x._row==rowId);
+  if(!d) return;
+  const foto=d.Foto_Posyandu_URL_Path||'';
+  const coords=getRowCoords(d);
+  const anggota=anggotaData.filter(a=>String(a.ID_Posyandu||'').trim()===String(d.ID_Posyandu||'').trim());
+  const body=$('viewModalBody');
+  body.innerHTML=`
+    <div class="fp-photo">
+      ${foto?`<img src="${getFotoFull(foto)}" alt="Foto Posyandu">`:`<div class="no-img"><i class="fas fa-image" style="font-size:32px;opacity:.4"></i><span>Belum ada foto</span></div>`}
+    </div>
+    <div class="fp-meta">
+      <div class="item"><i class="fas fa-hashtag"></i><div><strong>ID:</strong> ${escapeHtml(d.ID_Posyandu||'-')}</div></div>
+      <div class="item"><i class="fas fa-house-medical"></i><div><strong>Nama:</strong> ${escapeHtml(d.Nama_Posyandu||'-')}</div></div>
+      <div class="item"><i class="fas fa-map-pin"></i><div><strong>Kelurahan:</strong> ${escapeHtml(d.Kelurahan||'-')}</div></div>
+      <div class="item"><i class="fas fa-location-dot"></i><div><strong>Alamat:</strong> ${escapeHtml(d.Alamat_Lengkap||'-')}</div></div>
+      <div class="item"><i class="fas fa-home"></i><div><strong>RT/RW:</strong> ${escapeHtml(d.RT_RW||'-')}</div></div>
+      <div class="item"><i class="fas fa-mail-bulk"></i><div><strong>Kode Pos:</strong> ${escapeHtml(d.Kode_Pos||'-')}</div></div>
+      <div class="item"><i class="fas fa-phone"></i><div><strong>WA:</strong> ${escapeHtml(d.No_Telepon_WA||'-')}</div></div>
+      <div class="item"><i class="fas fa-envelope"></i><div><strong>Email:</strong> ${escapeHtml(d.Email||'-')}</div></div>
+      <div class="item"><i class="fas fa-calendar-day"></i><div><strong>Hari Layanan:</strong> ${escapeHtml(d.Hari_Layanan||'-')}</div></div>
+      <div class="item"><i class="fas fa-clock"></i><div><strong>Jam Layanan:</strong> ${escapeHtml(d.Jam_Layanan||'-')}</div></div>
+      <div class="item"><i class="fas fa-user-tie"></i><div><strong>Ketua PJ:</strong> ${escapeHtml(d.Nama_Ketua_PJ||'-')}</div></div>
+      <div class="item"><i class="fas fa-users"></i><div><strong>Kader Aktif:</strong> ${escapeHtml(d.Jumlah_Kader_Aktif||'0')}</div></div>
+      <div class="item"><i class="fas fa-file-signature"></i><div><strong>No SK:</strong> ${escapeHtml(d.Nomor_SK_Posyandu||'-')}</div></div>
+      <div class="item"><i class="fas fa-calendar-alt"></i><div><strong>Tgl SK:</strong> ${escapeHtml(d.Tanggal_SK||'-')}</div></div>
+      <div class="item"><i class="fas fa-circle-check"></i><div><strong>Status:</strong> ${escapeHtml(d.Status_Posyandu||'-')}</div></div>
+      ${coords?`<div class="item"><i class="fas fa-crosshairs"></i><div><strong>Koordinat:</strong> ${coords.lat}, ${coords.lng}</div></div>`:''}
+    </div>
+    ${coords?`<a class="btn-submit" style="text-decoration:none;display:inline-flex;margin-bottom:10px" target="_blank" href="https://www.google.com/maps?q=${coords.lat},${coords.lng}"><i class="fas fa-map-location-dot"></i> Buka di Google Maps</a>`:''}
+    ${d.Link_Dokumen_SK?`<div class="fp-section"><h4><i class="fas fa-file-pdf"></i> Dokumen SK</h4><div style="background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;gap:10px;align-items:center"><a href="${escapeHtml(d.Link_Dokumen_SK)}" target="_blank" style="color:var(--teal);font-weight:700;font-size:12px;text-decoration:none"><i class="fas fa-external-link-alt"></i> Buka Dokumen SK</a></div></div>`:''}
+    <div class="fp-section">
+      <h4><i class="fas fa-users-gear"></i> Anggota TP / 6 SPM (${anggota.length})</h4>
+      ${anggota.length===0?'<div class="fp-empty"><i class="fas fa-users-slash" style="display:block;font-size:24px;opacity:.3;margin-bottom:6px"></i>Belum ada anggota</div>':`
+        <table class="fp-member-table">
+          <thead><tr><th>Bidang</th><th>Jabatan</th><th>Nama</th><th>Status</th></tr></thead>
+          <tbody>${anggota.map(a=>`<tr><td>${escapeHtml(a.Bidang_Seksi||'-')}</td><td>${escapeHtml(a.Jabatan||'-')}</td><td>${escapeHtml(a.Nama_Lengkap||'-')}</td><td>${escapeHtml(a.Status_Aktif||'-')}</td></tr>`).join('')}</tbody>
+        </table>`}
+    </div>
+  `;
+  $('viewModal').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+$('viewModalClose').addEventListener('click',()=>{
+  $('viewModal').classList.remove('active');
+  document.body.style.overflow='';
+});
+
+/* ===== FORM POSYANDU ===== */
+function resetPosForm(){
+  $('posyanduForm').reset();
+  $('posRowId').value='';
+  $('posId').value='';
+  $('posNo').value='';
+  $('posLat').value='0.485';
+  $('posLng').value='101.38';
+  $('posyanduModalTitle').innerHTML='<i class="fas fa-plus-circle"></i> Tambah Posyandu';
+  $('btnPosSubmit').querySelector('.btn-text').innerHTML='<i class="fas fa-save"></i> Simpan Posyandu';
+  uploadedFoto=null; uploadedDokumen=null;
+  $('previewFoto').innerHTML='';
+  $('previewDokumen').innerHTML='';
+  $('existingFoto').innerHTML='';
+  $('existingDokumen').innerHTML='';
+  $('fileFoto').value='';
+  $('fileDokumen').value='';
+  $('geocodeInput').value='';
+}
+function openPosDrawer(data){
+  resetPosForm();
+  if(data){
+    $('posyanduModalTitle').innerHTML='<i class="fas fa-edit"></i> Edit Posyandu';
+    $('btnPosSubmit').querySelector('.btn-text').innerHTML='<i class="fas fa-save"></i> Update Posyandu';
+    $('posRowId').value=data._row||'';
+    $('posId').value=data.ID_Posyandu||'';
+    $('posNo').value=data.No||'';
+    $('posKelurahan').value=data.Kelurahan||'';
+    $('posNama').value=data.Nama_Posyandu||'';
+    $('posLat').value=data.Latitude||'';
+    $('posLng').value=data.Longitude||'';
+    $('posAlamat').value=data.Alamat_Lengkap||'';
+    $('posRtRw').value=data.RT_RW||'';
+    $('posKodePos').value=data.Kode_Pos||'';
+    $('posKader').value=data.Jumlah_Kader_Aktif||'';
+    $('posWa').value=data.No_Telepon_WA||'';
+    $('posEmail').value=data.Email||'';
+    $('posHari').value=data.Hari_Layanan||'';
+    $('posJam').value=data.Jam_Layanan||'';
+    $('posNomorSK').value=data.Nomor_SK_Posyandu||'';
+    $('posTanggalSK').value=data.Tanggal_SK||'';
+    $('posKetua').value=data.Nama_Ketua_PJ||'';
+    $('posStatus').value=data.Status_Posyandu||'Aktif';
+    $('posKeterangan').value=data.Keterangan_Catatan||'';
+    // Existing foto
+    if(data.Foto_Posyandu_URL_Path){
+      $('existingFoto').innerHTML=`<div class="existing-doc"><div class="ed-icon"><i class="fas fa-image"></i></div><div class="ed-info"><strong>Foto saat ini</strong><span>${escapeHtml(data.Foto_Posyandu_URL_Path)}</span></div><a href="${escapeHtml(data.Foto_Posyandu_URL_Path)}" target="_blank">Lihat</a><button onclick="clearExistingFoto()"><i class="fas fa-times"></i></button></div>`;
+    }
+    if(data.Link_Dokumen_SK){
+      $('existingDokumen').innerHTML=`<div class="existing-doc"><div class="ed-icon"><i class="fas fa-file-pdf"></i></div><div class="ed-info"><strong>Dokumen SK saat ini</strong><span>${escapeHtml(data.Link_Dokumen_SK)}</span></div><a href="${escapeHtml(data.Link_Dokumen_SK)}" target="_blank">Lihat</a><button onclick="clearExistingDokumen()"><i class="fas fa-times"></i></button></div>`;
+    }
+  }
+  $('posyanduDrawer').classList.add('active');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>initMap(),200);
+}
+function clearExistingFoto(){
+  $('existingFoto').innerHTML='';
+  $('existingFoto').dataset.cleared='1';
+}
+function clearExistingDokumen(){
+  $('existingDokumen').innerHTML='';
+  $('existingDokumen').dataset.cleared='1';
+}
+$('btnTambahPosyandu').addEventListener('click',()=>openPosDrawer(null));
+$('btnTambahTop').addEventListener('click',()=>openPosDrawer(null));
+$('posyanduDrawerClose').addEventListener('click',()=>{
+  $('posyanduDrawer').classList.remove('active');
+  document.body.style.overflow='';
+});
+$('btnPosCancel').addEventListener('click',()=>{
+  $('posyanduDrawer').classList.remove('active');
+  document.body.style.overflow='';
+});
+$('posyanduDrawer').querySelector('.drawer-overlay').addEventListener('click',()=>{
+  $('posyanduDrawer').classList.remove('active');
+  document.body.style.overflow='';
+});
+
+function initMap(){
+  const el=$('mapContainer'); if(!el) return;
+  if(maps.form){ maps.form.remove(); maps.form=null; }
+  const lat=parseFloat($('posLat').value)||CONFIG.DEFAULT_LAT;
+  const lng=parseFloat($('posLng').value)||CONFIG.DEFAULT_LNG;
+  maps.form=L.map(el).setView([lat,lng],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(maps.form);
+  maps.marker=L.marker([lat,lng],{draggable:true}).addTo(maps.form);
+  maps.marker.on('dragend',e=>{const p=e.target.getLatLng();setCoords(p.lat,p.lng)});
+  maps.form.on('click',e=>{maps.marker.setLatLng(e.latlng);setCoords(e.latlng.lat,e.latlng.lng)});
+  setTimeout(()=>maps.form.invalidateSize(),200);
+}
+function setCoords(lat,lng){
+  $('posLat').value=lat.toFixed(6);
+  $('posLng').value=lng.toFixed(6);
+  if(maps.marker) maps.marker.setLatLng([lat,lng]);
+}
+$('btnMyLocation').addEventListener('click',()=>{
+  if(!navigator.geolocation){showToast('Geolocation tidak didukung','warning');return}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    setCoords(pos.coords.latitude,pos.coords.longitude);
+    if(maps.form) maps.form.setView([pos.coords.latitude,pos.coords.longitude],16);
+    showToast('Lokasi didapat','success');
+  },()=>showToast('Gagal ambil lokasi','error'));
+});
+$('btnManualCoord').addEventListener('click',()=>{
+  const latIn=prompt('Latitude (mis. 0.485000):',$('posLat').value||''); if(latIn===null)return;
+  const lngIn=prompt('Longitude (mis. 101.380000):',$('posLng').value||''); if(lngIn===null)return;
+  const la=parseFloat(String(latIn).replace(',','.'));
+  const ln=parseFloat(String(lngIn).replace(',','.'));
+  if(isNaN(la)||isNaN(ln)){showToast('Koordinat tidak valid','error');return}
+  if(la<-90||la>90){showToast('Latitude harus -90 s.d. 90','error');return}
+  if(ln<-180||ln>180){showToast('Longitude harus -180 s.d. 180','error');return}
+  setCoords(la,ln);
+  if(maps.form) maps.form.setView([la,ln],16);
+});
+$('btnGeocode').addEventListener('click',async()=>{
+  const addr=$('geocodeInput').value.trim();
+  if(!addr){showToast('Ketik alamat dulu','warning');return}
+  const btn=$('btnGeocode'); btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Mencari...';
+  try{
+    const res=await apiGet('geocodeAddress',{address:addr});
+    if(res.success){
+      const lat=parseFloat(res.lat), lng=parseFloat(res.lng);
+      setCoords(lat,lng);
+      if(maps.form){ maps.form.setView([lat,lng],16); }
+      showToast('Lokasi ditemukan: '+(res.formattedAddress||addr),'success');
+    } else {
+      showToast((res.error||'Alamat tidak ditemukan')+' — silakan pilih manual di peta','warning');
+    }
+  }catch(e){ showToast('Gagal geocode','error'); }
+  finally{ btn.disabled=false; btn.innerHTML=old; }
+});
+
+/* ===== UPLOAD FILE FOTO ===== */
+$('dropzoneFoto').addEventListener('click',e=>{e.preventDefault();$('fileFoto').click()});
+$('uploadFoto').addEventListener('dragover',e=>{e.preventDefault();$('uploadFoto').classList.add('dragover')});
+$('uploadFoto').addEventListener('dragleave',e=>{e.preventDefault();$('uploadFoto').classList.remove('dragover')});
+$('uploadFoto').addEventListener('drop',e=>{e.preventDefault();$('uploadFoto').classList.remove('dragover');const f=e.dataTransfer.files[0];if(f)handleFileFoto(f)});
+$('fileFoto').addEventListener('change',e=>{const f=e.target.files[0];if(f)handleFileFoto(f)});
+function handleFileFoto(file){
+  if(!file.type.startsWith('image/')){showToast('Harus gambar','error');return}
+  if(file.size>CONFIG.MAX_FILE_SIZE){showToast('File > 20MB','error');return}
+  uploadedFoto=file;
+  const url=URL.createObjectURL(file);
+  $('previewFoto').innerHTML=`<div class="preview-item"><img src="${url}"><span class="file-index">#1</span><button class="remove-file" onclick="removeFoto()"><i class="fas fa-times"></i></button></div>`;
+  showToast('Foto ditambahkan','success');
+}
+function removeFoto(){
+  uploadedFoto=null;
+  $('previewFoto').innerHTML='';
+  $('fileFoto').value='';
+}
+
+/* ===== UPLOAD FILE DOKUMEN ===== */
+$('dropzoneDokumen').addEventListener('click',e=>{e.preventDefault();$('fileDokumen').click()});
+$('uploadDokumen').addEventListener('dragover',e=>{e.preventDefault();$('uploadDokumen').classList.add('dragover')});
+$('uploadDokumen').addEventListener('dragleave',e=>{e.preventDefault();$('uploadDokumen').classList.remove('dragover')});
+$('uploadDokumen').addEventListener('drop',e=>{e.preventDefault();$('uploadDokumen').classList.remove('dragover');const f=e.dataTransfer.files[0];if(f)handleFileDokumen(f)});
+$('fileDokumen').addEventListener('change',e=>{const f=e.target.files[0];if(f)handleFileDokumen(f)});
+function handleFileDokumen(file){
+  if(file.type!=='application/pdf'){showToast('Harus PDF','error');return}
+  if(file.size>CONFIG.MAX_FILE_SIZE){showToast('File > 20MB','error');return}
+  uploadedDokumen=file;
+  $('previewDokumen').innerHTML=`<div class="preview-item" style="background:rgba(225,29,72,.1);display:flex;align-items:center;justify-content:center;color:var(--danger);font-size:20px"><i class="fas fa-file-pdf"></i><button class="remove-file" onclick="removeDokumen()"><i class="fas fa-times"></i></button></div>`;
+  showToast('Dokumen ditambahkan','success');
+}
+function removeDokumen(){
+  uploadedDokumen=null;
+  $('previewDokumen').innerHTML='';
+  $('fileDokumen').value='';
+}
+
+function fileToBase64(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(file)})}
+
+/* ===== SUBMIT POSYANDU ===== */
+$('posyanduForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!validatePosForm()) return;
+  const rowId=$('posRowId').value;
+  const isEdit=!!rowId;
+  const data={
+    ID_Posyandu:$('posId').value,
+    No:$('posNo').value,
+    Kelurahan:$('posKelurahan').value,
+    Nama_Posyandu:$('posNama').value,
+    Latitude:$('posLat').value,
+    Longitude:$('posLng').value,
+    Alamat_Lengkap:$('posAlamat').value,
+    RT_RW:$('posRtRw').value,
+    Kode_Pos:$('posKodePos').value,
+    No_Telepon_WA:$('posWa').value,
+    Email:$('posEmail').value,
+    Hari_Layanan:$('posHari').value,
+    Jam_Layanan:$('posJam').value,
+    Nomor_SK_Posyandu:$('posNomorSK').value,
+    Tanggal_SK:$('posTanggalSK').value,
+    Nama_Ketua_PJ:$('posKetua').value,
+    Status_Posyandu:$('posStatus').value,
+    Jumlah_Kader_Aktif:$('posKader').value,
+    Keterangan_Catatan:$('posKeterangan').value,
+    Editor:'Operator'
+  };
+
+  const btn=$('btnPosSubmit'); btn.disabled=true; btn.classList.add('loading');
+  $('uploadProgress').classList.add('active');
+  $('progressText').textContent='Menyiapkan data...';
+  $('progressFill').style.width='10%';
+
+  try{
+    const fd=new FormData();
+    fd.append('action', isEdit?'updatePosyandu':'addPosyandu');
+    if(isEdit) fd.append('rowId', rowId);
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('data', JSON.stringify(data));
+
+    if(uploadedFoto){
+      $('progressText').textContent='Upload foto...';
+      $('progressFill').style.width='40%';
+      fd.append('file_foto_0', await fileToBase64(uploadedFoto));
+    }
+    if(uploadedDokumen){
+      $('progressText').textContent='Upload dokumen...';
+      $('progressFill').style.width='70%';
+      fd.append('file_dokumen_0', await fileToBase64(uploadedDokumen));
+    }
+    $('progressText').textContent='Mengirim ke server...';
+    $('progressFill').style.width='90%';
+    const result=await apiPost(fd);
+    if(result.success){
+      $('progressFill').style.width='100%';
+      $('progressText').textContent='Selesai!';
+      showToast(result.message||'Berhasil disimpan','success');
+      $('posyanduDrawer').classList.remove('active');
+      document.body.style.overflow='';
+      await loadAll();
+    } else {
+      showToast('Gagal: '+(result.error||'Unknown'),'error');
+    }
+  }catch(err){
+    console.error(err);
+    showToast('Gagal menyimpan: '+err.message,'error');
+  }finally{
+    btn.disabled=false; btn.classList.remove('loading');
+    setTimeout(()=>{ $('uploadProgress').classList.remove('active'); $('progressFill').style.width='0%'; },600);
+  }
+});
+
+function validatePosForm(){
+  if(!$('posKelurahan').value){showToast('Kelurahan wajib dipilih','error');return false}
+  if(!$('posNama').value.trim()){showToast('Nama Posyandu wajib diisi','error');return false}
+  return true;
+}
+
+function editPos(rowId){
+  const d=profilData.find(x=>x._row==rowId);
+  if(!d){showToast('Data tidak ditemukan','error');return}
+  openPosDrawer(d);
+}
+
+/* ===== FORM ANGGOTA ===== */
+function resetAnggotaForm(){
+  $('anggotaForm').reset();
+  $('angRowId').value='';
+  $('angId').value='';
+  $('angKelurahan').value='';
+  $('angNamaPos').value='';
+  $('anggotaModalTitle').innerHTML='<i class="fas fa-plus-circle"></i> Tambah Anggota';
+  $('btnAngSubmit').querySelector('.btn-text').innerHTML='<i class="fas fa-save"></i> Simpan Anggota';
+}
+function openAnggotaDrawer(data){
+  resetAnggotaForm();
+  if(data){
+    $('anggotaModalTitle').innerHTML='<i class="fas fa-edit"></i> Edit Anggota';
+    $('btnAngSubmit').querySelector('.btn-text').innerHTML='<i class="fas fa-save"></i> Update Anggota';
+    $('angRowId').value=data._row||'';
+    $('angId').value=data.ID_Anggota||'';
+    $('angPosId').value=data.ID_Posyandu||'';
+    $('angKelurahan').value=data.Kelurahan||'';
+    $('angNamaPos').value=data.Nama_Posyandu||'';
+    $('angKategori').value=data.Kategori_SK||'';
+    $('angBidang').value=data.Bidang_Seksi||'';
+    $('angJabatan').value=data.Jabatan||'';
+    $('angNama').value=data.Nama_Lengkap||'';
+    $('angNIK').value=data.NIK_No_ID||'';
+    $('angJK').value=data.Jenis_Kelamin||'';
+    $('angWa').value=data.No_HP_WA||'';
+    $('angNomorSK').value=data.Nomor_SK||'';
+    $('angTanggalSK').value=data.Tanggal_SK||'';
+    $('angMasaBakti').value=data.Masa_Bakti||'';
+    $('angStatus').value=data.Status_Aktif||'Aktif';
+    $('angKeterangan').value=data.Keterangan||'';
+  }
+  $('anggotaDrawer').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+$('angPosId').addEventListener('change',function(){
+  const p=profilData.find(x=>x.ID_Posyandu===this.value);
+  if(p){
+    $('angKelurahan').value=p.Kelurahan||'';
+    $('angNamaPos').value=p.Nama_Posyandu||'';
+  }
+});
+$('btnTambahAnggota').addEventListener('click',()=>openAnggotaDrawer(null));
+$('anggotaDrawerClose').addEventListener('click',()=>{
+  $('anggotaDrawer').classList.remove('active');
+  document.body.style.overflow='';
+});
+$('btnAngCancel').addEventListener('click',()=>{
+  $('anggotaDrawer').classList.remove('active');
+  document.body.style.overflow='';
+});
+$('anggotaDrawer').querySelector('.drawer-overlay').addEventListener('click',()=>{
+  $('anggotaDrawer').classList.remove('active');
+  document.body.style.overflow='';
+});
+
+$('anggotaForm').addEventListener('submit',async function(e){
+  e.preventDefault();
+  if(!validateAnggotaForm()) return;
+  const rowId=$('angRowId').value;
+  const isEdit=!!rowId;
+  const data={
+    ID_Anggota:$('angId').value,
+    ID_Posyandu:$('angPosId').value,
+    Kelurahan:$('angKelurahan').value,
+    Nama_Posyandu:$('angNamaPos').value,
+    Kategori_SK:$('angKategori').value,
+    Bidang_Seksi:$('angBidang').value,
+    Jabatan:$('angJabatan').value,
+    Nama_Lengkap:$('angNama').value,
+    NIK_No_ID:$('angNIK').value,
+    Jenis_Kelamin:$('angJK').value,
+    No_HP_WA:$('angWa').value,
+    Nomor_SK:$('angNomorSK').value,
+    Tanggal_SK:$('angTanggalSK').value,
+    Masa_Bakti:$('angMasaBakti').value,
+    Status_Aktif:$('angStatus').value,
+    Keterangan:$('angKeterangan').value,
+    Editor:'Operator'
+  };
+  const btn=$('btnAngSubmit'); btn.disabled=true; btn.classList.add('loading');
+  try{
+    const fd=new FormData();
+    fd.append('action', isEdit?'updateAnggota':'addAnggota');
+    if(isEdit) fd.append('rowId', rowId);
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('data', JSON.stringify(data));
+    const result=await apiPost(fd);
+    if(result.success){
+      showToast(result.message||'Berhasil disimpan','success');
+      $('anggotaDrawer').classList.remove('active');
+      document.body.style.overflow='';
+      await loadAll();
+    } else showToast('Gagal: '+(result.error||'Unknown'),'error');
+  }catch(err){ console.error(err); showToast('Gagal menyimpan: '+err.message,'error'); }
+  finally{ btn.disabled=false; btn.classList.remove('loading'); }
+});
+function validateAnggotaForm(){
+  if(!$('angPosId').value){showToast('Posyandu wajib dipilih','error');return false}
+  if(!$('angKategori').value){showToast('Kategori SK wajib dipilih','error');return false}
+  if(!$('angBidang').value){showToast('Bidang wajib dipilih','error');return false}
+  if(!$('angNama').value.trim()){showToast('Nama lengkap wajib diisi','error');return false}
+  return true;
+}
+function editAnggota(rowId){
+  const a=anggotaData.find(x=>x._row==rowId);
+  if(!a){showToast('Data tidak ditemukan','error');return}
+  openAnggotaDrawer(a);
+}
+function openAnggotaByPos(idPosyandu){
+  currentAnggotaPosFilter=idPosyandu;
+  $('filterAnggotaPos').value=idPosyandu;
+  switchView('anggota');
+}
+
+/* ===== PASSWORD DELETE ===== */
+function askDeletePassword(type, rowId){
+  deleteContext={type,rowId};
+  deletePassword='';
+  $('pwInput').value='';
+  $('pwError').classList.remove('show');
+  $('passwordModal').classList.add('active');
+  setTimeout(()=>$('pwInput').focus(),150);
+}
+$('pwCancel').addEventListener('click',()=>{
+  $('passwordModal').classList.remove('active');
+  deleteContext=null;
+});
+$('pwInput').addEventListener('keypress',e=>{if(e.key==='Enter')$('pwVerify').click()});
+$('pwVerify').addEventListener('click',async()=>{
+  const pw=$('pwInput').value;
+  if(!pw){$('pwError').classList.add('show');return}
+  try{
+    const res=await apiGet('verifyDeletePassword',{password:pw});
+    if(res.success&&res.valid){
+      deletePassword=pw;
+      $('passwordModal').classList.remove('active');
+      showToast('Password benar','success');
+      showDeleteConfirm();
+    } else $('pwError').classList.add('show');
+  }catch(e){$('pwError').classList.add('show')}
+});
+function showDeleteConfirm(){
+  if(!deleteContext) return;
+  const {type,rowId}=deleteContext;
+  let title='Hapus Data?', text='Data yang dihapus tidak bisa dikembalikan.';
+  if(type==='pos'){
+    const d=profilData.find(x=>x._row==rowId);
+    title='Hapus Posyandu?';
+    text=`Hapus <strong>${escapeHtml(d?.Nama_Posyandu||'')}</strong> (${escapeHtml(d?.ID_Posyandu||'')})? Foto & dokumen di Drive akan dipindah ke trash.`;
+  } else if(type==='anggota'){
+    const a=anggotaData.find(x=>x._row==rowId);
+    title='Hapus Anggota?';
+    text=`Hapus <strong>${escapeHtml(a?.Nama_Lengkap||'')}</strong>?`;
+  }
+  $('deleteTitle').textContent=title;
+  $('deleteText').innerHTML=text;
+  $('deleteActions').innerHTML=`
+    <button class="btn-cancel" onclick="closeDeleteModal()">Batal</button>
+    <button class="btn-danger" onclick="doDelete()"><i class="fas fa-trash"></i> Hapus</button>`;
+  $('deleteModal').classList.add('active');
+}
+function closeDeleteModal(){
+  $('deleteModal').classList.remove('active');
+  deletePassword='';
+  deleteContext=null;
+}
+async function doDelete(){
+  if(!deleteContext) return;
+  const {type,rowId}=deleteContext;
+  closeDeleteModal();
+  try{
+    const fd=new FormData();
+    if(type==='pos'){ fd.append('action','deletePosyandu'); fd.append('rowId',rowId); }
+    else if(type==='anggota'){ fd.append('action','deleteAnggota'); fd.append('rowId',rowId); }
+    fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
+    fd.append('password', deletePassword);
+    const result=await apiPost(fd);
+    if(result.success){
+      showToast(result.message||'Data dihapus','success');
+      await loadAll();
+    } else showToast('Gagal: '+(result.error||'Unknown'),'error');
+  }catch(e){ showToast('Gagal menghapus','error'); }
+  finally{ deletePassword=''; deleteContext=null; }
+}
+
+/* ===== VIEW SWITCH ===== */
+function switchView(view){
+  currentView=view;
+  document.querySelectorAll('.sb-item[data-view]').forEach(x=>x.classList.remove('active'));
+  document.querySelector('.sb-item[data-view="'+view+'"]').classList.add('active');
+  if(view==='posyandu'){
+    $('viewPosyandu').style.display='';
+    $('viewAnggota').style.display='none';
+    $('pageTitle').textContent='Data Posyandu';
+    $('pageSub').textContent='Kelola profil Posyandu Kecamatan Binawidya';
+    renderPosList();
+  } else {
+    $('viewPosyandu').style.display='none';
+    $('viewAnggota').style.display='';
+    $('pageTitle').textContent='Anggota TP / 6 SPM';
+    $('pageSub').textContent='Kelola anggota TP Posyandu & 6 SPM';
+    renderAnggotaList();
+  }
+  if(window.innerWidth<=1024) $('sidebar').classList.remove('mobile-open');
+}
+document.querySelectorAll('.sb-item[data-view]').forEach(el=>{
+  el.addEventListener('click',()=>switchView(el.dataset.view));
+});
+
+/* ===== EVENTS ===== */
+$('filterKelurahan').addEventListener('change',function(){ currentKelFilter=this.value; renderPosList(); });
+$('searchInput').addEventListener('input',function(){
+  if(currentView==='posyandu'){ currentSearch=this.value; renderPosList(); }
+  else { currentAnggotaSearch=this.value; renderAnggotaList(); }
+});
+$('btnFilterReset').addEventListener('click',()=>{
+  currentKelFilter=''; currentSearch='';
+  $('filterKelurahan').value=''; $('searchInput').value='';
+  renderPosList();
+});
+$('filterAnggotaPos').addEventListener('change',function(){ currentAnggotaPosFilter=this.value; renderAnggotaList(); });
+$('searchAnggota').addEventListener('input',function(){ currentAnggotaSearch=this.value; renderAnggotaList(); });
+$('btnAnggotaReset').addEventListener('click',()=>{
+  currentAnggotaPosFilter=''; currentAnggotaSearch='';
+  $('filterAnggotaPos').value=''; $('searchAnggota').value='';
+  renderAnggotaList();
+});
+$('btnRefresh').addEventListener('click',()=>{
+  $('btnRefresh').classList.add('loading');
+  loadAll().finally(()=>setTimeout(()=>$('btnRefresh').classList.remove('loading'),600));
+});
+$('btnTheme').addEventListener('click',()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  const next=cur==='dark'?'':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  $('btnTheme').querySelector('i').className=next==='dark'?'fas fa-sun':'fas fa-moon';
+  localStorage.setItem('theme',next);
+});
+if(localStorage.getItem('theme')==='dark'){
+  document.documentElement.setAttribute('data-theme','dark');
+  $('btnTheme').querySelector('i').className='fas fa-sun';
+}
+$('btnCollapse').addEventListener('click',()=>{
+  $('sidebar').classList.toggle('collapsed');
+  const icon=$('btnCollapse').querySelector('i');
+  icon.className=$('sidebar').classList.contains('collapsed')?'fas fa-angles-right':'fas fa-angles-left';
+});
+$('btnMobileMenu').addEventListener('click',()=>$('sidebar').classList.toggle('mobile-open'));
+
+/* ===== LOG ===== */
+$('btnLog').addEventListener('click',async()=>{
+  $('logModal').classList.add('active');
+  $('logModalBody').innerHTML='<div style="text-align:center;padding:20px;color:var(--text-3)"><i class="fas fa-spinner fa-spin" style="font-size:24px"></i><p style="margin-top:8px;font-size:12px">Memuat log...</p></div>';
+  try{
+    const res=await apiGet('getLog',{limit:100});
+    if(res.success && res.data && res.data.length>0){
+      $('logModalBody').innerHTML=`<div style="overflow-x:auto"><table class="fp-member-table"><thead><tr><th>Waktu</th><th>Aksi</th><th>User</th><th>Detail</th></tr></thead><tbody>${res.data.map(l=>`<tr><td style="white-space:nowrap;font-family:monospace;font-size:10px">${escapeHtml(l.TIMESTAMP||'')}</td><td><strong>${escapeHtml(l.ACTION||'')}</strong></td><td>${escapeHtml(l.USER||'')}</td><td>${escapeHtml(l.DETAIL||'')}</td></tr>`).join('')}</tbody></table></div>`;
+    } else {
+      $('logModalBody').innerHTML='<div class="fp-empty"><i class="fas fa-clock-rotate-left" style="display:block;font-size:24px;opacity:.3;margin-bottom:6px"></i>Belum ada log aktivitas</div>';
+    }
+  }catch(e){ $('logModalBody').innerHTML='<div class="fp-empty">Gagal memuat log</div>'; }
+});
+$('logModalClose').addEventListener('click',()=>$('logModal').classList.remove('active'));
+$('logModal').querySelector('.modal-overlay').addEventListener('click',()=>$('logModal').classList.remove('active'));
+
+/* ===== PANDUAN ===== */
+$('btnPanduan').addEventListener('click',()=>$('panduanModal').classList.add('active'));
+$('panduanModalClose').addEventListener('click',()=>$('panduanModal').classList.remove('active'));
+$('panduanModal').querySelector('.modal-overlay').addEventListener('click',()=>$('panduanModal').classList.remove('active'));
+
+/* ===== ESC ===== */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('passwordModal').classList.contains('active')) $('passwordModal').classList.remove('active');
+    else if($('deleteModal').classList.contains('active')) closeDeleteModal();
+    else if($('viewModal').classList.contains('active')) $('viewModal').classList.remove('active');
+    else if($('logModal').classList.contains('active')) $('logModal').classList.remove('active');
+    else if($('panduanModal').classList.contains('active')) $('panduanModal').classList.remove('active');
+    else if($('posyanduDrawer').classList.contains('active')){ $('posyanduDrawer').classList.remove('active'); document.body.style.overflow=''; }
+    else if($('anggotaDrawer').classList.contains('active')){ $('anggotaDrawer').classList.remove('active'); document.body.style.overflow=''; }
+  }
+});
+
+/* ===== BOOT ===== */
+initApp();
+</script>
+</body>
+</html>
