@@ -51,7 +51,7 @@
 <div class="container">
   <div class="topbar">
     <img src="https://binawidya.github.io/Go/assets/metatag/logobinawidya.png" alt="Logo">
-    <a href="petakecamatan.html"><i class="fa-solid fa-map"></i> Kembali ke Peta</a>
+    <a href="petabinawidya.html"><i class="fa-solid fa-map"></i> Kembali ke Peta</a>
   </div>
 
   <div class="card">
@@ -397,7 +397,7 @@ async function submitData() {
     if (json.ok) {
       toast('✅ Data berhasil disimpan', 'success');
       setTimeout(() => {
-        if (editMode) window.location.href = 'petakecamatan.html';
+        if (editMode) window.location.href = 'petabinawidya.html';
         else resetForm();
       }, 1200);
     } else {
